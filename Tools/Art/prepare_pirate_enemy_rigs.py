@@ -130,18 +130,41 @@ def build(name,idle):
     mesh=next(o for o in bpy.context.scene.objects if o.type=='MESH')
     bpy.ops.import_scene.fbx(filepath=str(folder/'Animations'/(idle+'.fbx')))
     rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
-    rig.animation_data_clear();rig.data.pose_position='REST'
+    rig.animation_data_clear()
+    # CRITICAL: Reset every pose bone to exact identity rest pose so Mixamo frame-1 pose is NOT exported!
+    for pb in rig.pose.bones:
+        pb.matrix_basis.identity()
+    rig.data.pose_position='REST'
     for obj in [mesh,rig]:obj.scale*=20
     bpy.ops.object.select_all(action='DESELECT');mesh.select_set(True);rig.select_set(True)
     bpy.context.view_layer.objects.active=rig
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+    # Normalize height to 1.85 m and place feet at Z = 0 so Unity Edit & Play modes align identically.
+    pts=np.array([mesh.matrix_world@v.co for v in mesh.data.vertices])
+    min_z=float(pts[:,2].min());max_z=float(pts[:,2].max())
+    height=max(max_z-min_z,1e-4)
+    scale_factor=1.85/height
+    cx=float(0.5*(pts[:,0].min()+pts[:,0].max()))
+    cy=float(0.5*(pts[:,1].min()+pts[:,1].max()))
+    for obj in [mesh,rig]:
+        obj.location.x-=cx
+        obj.location.y-=cy
+        obj.location.z-=min_z
+    bpy.ops.object.select_all(action='DESELECT');mesh.select_set(True);rig.select_set(True)
+    bpy.context.view_layer.objects.active=rig
+    bpy.ops.object.transform_apply(location=True,rotation=False,scale=False)
+    for obj in [mesh,rig]:obj.scale*=scale_factor
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     report=anatomical_weights(mesh,rig)
     modifier=mesh.modifiers.new('Armature','ARMATURE');modifier.object=rig
     mesh.parent=rig;mesh.matrix_parent_inverse=rig.matrix_world.inverted()
+    for pb in rig.pose.bones:
+        pb.matrix_basis.identity()
     rig.data.pose_position='POSE'
     bpy.ops.export_scene.fbx(filepath=str(folder/'Models'/(name+'_Rigged.fbx')),
         use_selection=True,object_types={'MESH','ARMATURE'},add_leaf_bones=False,
-        bake_anim=False,path_mode='STRIP',axis_forward='-Z',axis_up='Y')
+        bake_anim=False,path_mode='STRIP',axis_forward='-Z',axis_up='Y',
+        apply_scale_options='FBX_SCALE_ALL')
     print('SKIN_REPORT '+name+' '+json.dumps(report),flush=True)
 
 

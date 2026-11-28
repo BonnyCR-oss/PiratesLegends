@@ -1,0 +1,14 @@
+capture=before_game_air_cloth120
+frames=533
+frame_ms_median=8.638
+frame_ms_p95=15.428
+Main Thread median=0 p95=0
+CPU Main Thread Frame Time median=10493831 p95=10493831
+GPU Frame Time median=13853952 p95=13853952
+ClothScene.Update median=109349228 p95=109349228
+ClothScene.SolverChunkJob median=7347080 p95=7347080
+ClothManager.LateUpdate median=109350888 p95=109350888
+MeshSkinning.Update median=31123 p95=31123
+GC Allocated In Frame median=55923 p95=55923
+Standard Draw Calls Count median=0 p95=0
+SRP Batcher Draw Calls Count median=0 p95=0

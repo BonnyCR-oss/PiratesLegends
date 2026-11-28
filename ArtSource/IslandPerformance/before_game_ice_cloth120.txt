@@ -1,0 +1,14 @@
+capture=before_game_ice_cloth120
+frames=590
+frame_ms_median=7.808
+frame_ms_p95=13.049
+Main Thread median=0 p95=0
+CPU Main Thread Frame Time median=5641626 p95=5641626
+GPU Frame Time median=6730240 p95=6730240
+ClothScene.Update median=137555998 p95=137555998
+ClothScene.SolverChunkJob median=4545237 p95=4545237
+ClothManager.LateUpdate median=137634721 p95=137634721
+MeshSkinning.Update median=31941 p95=31941
+GC Allocated In Frame median=51219 p95=51219
+Standard Draw Calls Count median=0 p95=0
+SRP Batcher Draw Calls Count median=0 p95=0

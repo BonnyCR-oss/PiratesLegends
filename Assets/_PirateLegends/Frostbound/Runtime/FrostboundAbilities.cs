@@ -22,6 +22,7 @@ namespace PirateLegends.Frostbound
         public float cooldown1 = 5, cooldown2 = 5, cooldown3 = 6;
         public int team = 1;
         public bool friendlyFire;
+        public bool showTestHud = true;
         public LayerMask collisionMask = ~0;
         [Header("Clip lengths (seconds)")]
         public float clip1Length = 3.74f, clip2Length = 3.57f, clip3Length = 5.04f;
@@ -267,6 +268,7 @@ namespace PirateLegends.Frostbound
         void OnDestroy() { if(marker) Destroy(marker.gameObject); }
         void OnGUI()
         {
+            if (!showTestHud || !input || !input.enabled) return;
             GUI.color=new Color(.025f,.05f,.09f,.94f); GUI.DrawTexture(new Rect(16,16,650,137),Texture2D.whiteTexture);
             GUI.color=Color.white;
             GUI.Label(new Rect(30,24,630,25),"FROSTBOUND  /  CAMPO DE PRUEBA");

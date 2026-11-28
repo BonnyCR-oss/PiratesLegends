@@ -1,0 +1,19 @@
+{
+  "name": "ForjafuegoShen",
+  "targetHeight": 2.05,
+  "rawHeight": 2.1065,
+  "rawMinZ": -0.0081,
+  "recommendedScale": 0.97316,
+  "actions": [
+    "AS_ShenIdle1",
+    "AS_ShenRun",
+    "AS_ShenAttack1",
+    "AS_ShenAttack2",
+    "AS_shenspell1attack1",
+    "AS_shenspell4",
+    "AS_ShenDeath"
+  ],
+  "materials": {
+    "Body": "ForjafuegoShen_Shen_Infernal_TX_CM.png"
+  }
+}

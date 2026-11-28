@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="IslandCharacterSelector.uss" />
+    <ui:VisualElement name="screen" picking-mode="Ignore">
+        <ui:VisualElement name="selector" picking-mode="Ignore">
+            <ui:VisualElement class="panel">
+                <ui:Label text="PIRATE LEGENDS  /  BAHÍA DEL ALBA" class="eyebrow" />
+                <ui:Label text="Elige tu&#10;pirata." class="title" />
+                <ui:Label text="El mar te espera. Escoge con qué elemento explorar la isla." class="subtitle" />
+                <ui:VisualElement name="cards" />
+                <ui:VisualElement class="details">
+                    <ui:Label text="TU PERSONAJE" class="eyebrow" />
+                    <ui:Label name="selected-name" class="selected-name" />
+                    <ui:Label name="selected-description" class="description" />
+                    <ui:Label name="controls" class="controls" />
+                </ui:VisualElement>
+                <ui:VisualElement name="island-section" class="island-section">
+                    <ui:Label text="ISLA DE DESTINO  /  VIAJE RÁPIDO" class="eyebrow" />
+                    <ui:VisualElement name="island-cards" />
+                </ui:VisualElement>
+                <ui:Button name="play" text="EXPLORAR LA ISLA   →" />
+                <ui:Label text="Esc · Volver al menú o viajar a otra isla.&#10;F6 · Cambiar entre día, noche, nubes y lluvia." class="footer" />
+            </ui:VisualElement>
+            <ui:Label text="TU PRÓXIMA AVENTURA  /  ARCHIPIÉLAGO" class="preview-tag" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hud" picking-mode="Ignore">
+            <ui:Label name="hud-name" />
+            <ui:Button name="change" text="Esc  ·  Menú / Viajar a isla" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

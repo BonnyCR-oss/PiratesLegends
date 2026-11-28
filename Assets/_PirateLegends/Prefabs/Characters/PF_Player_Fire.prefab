@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2381187773378623329}
   - component: {fileID: 6240648179633980922}
   - component: {fileID: 6618850425176444265}
+  - component: {fileID: 2089868352899170049}
   m_Layer: 0
   m_Name: PF_Player_Fire
   m_TagString: Player
@@ -87,14 +88,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.PlayerLocomotion
   cameraTransform: {fileID: 0}
   animator: {fileID: 5956881169735515409}
-  walkSpeed: 2.5
-  runSpeed: 5.5
-  acceleration: 18
+  walkSpeed: 4.2
+  runSpeed: 8.5
+  acceleration: 26
   rotationSpeed: 720
   jumpHeight: 1.25
   gravity: -24
   coyoteTime: 0.1
   jumpBuffer: 0.12
+--- !u!114 &2089868352899170049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602705733164976094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb0b37f0c004b6db590ad5904a010e4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.FireBasicAttack
+  magmaSaberPrefab: {fileID: 919132149155446097, guid: 9134f9a8fe600b69499e5384f10b4964, type: 3}
+  slashArcPrefab: {fileID: 919132149155446097, guid: 4d5e050b2c77d877b8ef9a1923f66ddb, type: 3}
+  crossSlashPrefab: {fileID: 919132149155446097, guid: fae31c1e5e1bf4d9aa8ac8d6c08b29bb, type: 3}
+  emberWavePrefab: {fileID: 919132149155446097, guid: 79dde43528e8e63bdbdababbc9037d59, type: 3}
+  piratePistolPrefab: {fileID: 919132149155446097, guid: edc3f0065b7110fc3a44531f0ae1a894, type: 3}
+  elementalBulletPrefab: {fileID: 919132149155446097, guid: 7744991ece6e69816b0fd8156237e9b4, type: 3}
+  fireSlashMaterial: {fileID: 2100000, guid: 67eef7a0c706d98198ab5dec5940af6b, type: 2}
+  fireSparkMaterial: {fileID: 2100000, guid: e0d79d749c2a00dc08a2b216612f5c71, type: 2}
+  bladeFlameMaterial: {fileID: 2100000, guid: db5615d90f1c42b7198da0a49a0455ed, type: 2}
+  bladeSheathMaterial: {fileID: 2100000, guid: 547402eb1ee2e019998f3b500a21170a, type: 2}
+  bladeSmokeMaterial: {fileID: 2100000, guid: 04b88ef7bfad9015390f3d30785e44af, type: 2}
+  saberWorldScale: 0.62
+  comboResetSeconds: 0.95
+  hit1Duration: 0.34
+  hit2Duration: 0.34
+  hit3Duration: 0.5
+  lungeDistance: 1.45
 --- !u!1 &8362200440868638572
 GameObject:
   m_ObjectHideFlags: 0
@@ -195,40 +225,72 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: db58329b6b3ab86449c829e08204590e, type: 2}
     - target: {fileID: -6857788192064577062, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.99954295
+      objectReference: {fileID: 0}
+    - target: {fileID: -6857788192064577062, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.00007258895
+      value: 0.0000725596
+      objectReference: {fileID: 0}
+    - target: {fileID: -6857788192064577062, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -1.3871445e-17
       objectReference: {fileID: 0}
     - target: {fileID: -6857788192064577062, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.030241268
+      value: -0.030229041
+      objectReference: {fileID: 0}
+    - target: {fileID: -6024149945523619558, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9999173
       objectReference: {fileID: 0}
     - target: {fileID: -6024149945523619558, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00000036161097
+      value: -0.00000036467765
+      objectReference: {fileID: 0}
+    - target: {fileID: -6024149945523619558, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 6.4833283e-18
       objectReference: {fileID: 0}
     - target: {fileID: -6024149945523619558, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.012747619
+      value: 0.012855726
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_Name
       value: Visual
       objectReference: {fileID: 0}
     - target: {fileID: 3183749884578473501, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9999947
+      objectReference: {fileID: 0}
+    - target: {fileID: 3183749884578473501, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00000062783187
+      value: -0.00000062825893
+      objectReference: {fileID: 0}
+    - target: {fileID: 3183749884578473501, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -3.4694285e-18
       objectReference: {fileID: 0}
     - target: {fileID: 3183749884578473501, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0032525123
+      value: -0.0032547247
+      objectReference: {fileID: 0}
+    - target: {fileID: 5372056943023685468, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.99999887
       objectReference: {fileID: 0}
     - target: {fileID: 5372056943023685468, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0000006535258
+      value: 0.0000006540387
+      objectReference: {fileID: 0}
+    - target: {fileID: 5372056943023685468, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -5.5030956e-19
       objectReference: {fileID: 0}
     - target: {fileID: 5372056943023685468, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0015321121
+      value: -0.0015333145
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 9f06a986ca1cb004a854c393c9d514a0, type: 3}
       propertyPath: m_Controller

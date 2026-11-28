@@ -1,0 +1,28 @@
+{
+  "name": "ForjafuegoAatrox",
+  "targetHeight": 2.85,
+  "rawHeight": 1.9311,
+  "rawMinZ": -0.0017,
+  "recommendedScale": 1.47587,
+  "actions": [
+    "Unsheath_Idle01",
+    "Idle1",
+    "Unsheath_run01",
+    "Run_Base",
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Crit",
+    "Q1_Ult",
+    "Q2_Ult",
+    "Q3_Ult",
+    "Spell4",
+    "Stunned",
+    "Death"
+  ],
+  "materials": {
+    "Body": "ForjafuegoAatrox_Body.png",
+    "Sword": "ForjafuegoAatrox_Sword.png",
+    "Shoulder": "ForjafuegoAatrox_Body.png"
+  }
+}

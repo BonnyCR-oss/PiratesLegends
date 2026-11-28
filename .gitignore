@@ -70,6 +70,9 @@ crashlytics-build.properties
 *.key
 *.keystore
 *.jks
+# Automatic scene backups
+Assets/_PirateLegends/Scenes/Ocean/_Backups/
+Assets/_PirateLegends/Scenes/Ocean/_Backups.meta
 # OS
 .DS_Store
 Thumbs.db

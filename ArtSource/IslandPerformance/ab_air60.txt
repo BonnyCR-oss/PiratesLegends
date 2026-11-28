@@ -1,0 +1,14 @@
+capture=ab_air60
+frames=571
+frame_ms_median=8.183
+frame_ms_p95=13.800
+Main Thread median=8179571 p95=13906485
+CPU Main Thread Frame Time median=5740843 p95=10405847
+GPU Frame Time median=7955456 p95=13601536
+ClothScene.Update median=54188 p95=163740
+ClothScene.SolverChunkJob median=0 p95=1059645
+ClothManager.LateUpdate median=56314 p95=165400
+MeshSkinning.Update median=29853 p95=61976
+GC Allocated In Frame median=10987 p95=11075
+Standard Draw Calls Count median=35 p95=35
+SRP Batcher Draw Calls Count median=522 p95=522

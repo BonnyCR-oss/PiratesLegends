@@ -88,9 +88,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.PlayerLocomotion
   cameraTransform: {fileID: 0}
   animator: {fileID: 455366724124054717}
-  walkSpeed: 2.5
-  runSpeed: 5.5
-  acceleration: 18
+  walkSpeed: 4.2
+  runSpeed: 8.5
+  acceleration: 26
   rotationSpeed: 720
   jumpHeight: 1.25
   gravity: -24
@@ -131,6 +131,7 @@ MonoBehaviour:
   cooldown3: 6
   team: 1
   friendlyFire: 0
+  showTestHud: 1
   collisionMask:
     serializedVersion: 2
     m_Bits: 4294967295

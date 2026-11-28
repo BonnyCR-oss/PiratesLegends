@@ -1,0 +1,14 @@
+capture=baseline_menu
+frames=551
+frame_ms_median=8.402
+frame_ms_p95=14.619
+Main Thread median=8445270 p95=14246761
+CPU Main Thread Frame Time median=5866021 p95=10433262
+GPU Frame Time median=7644672 p95=14369024
+ClothScene.Update median=1194 p95=2532
+ClothScene.SolverChunkJob median=0 p95=0
+ClothManager.LateUpdate median=2976 p95=6163
+MeshSkinning.Update median=31746 p95=65509
+GC Allocated In Frame median=8613 p95=8701
+Standard Draw Calls Count median=36 p95=36
+SRP Batcher Draw Calls Count median=495 p95=496

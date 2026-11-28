@@ -28,8 +28,9 @@ namespace PirateLegends.Ships
             if (!ocean || properties == null || hullWidths.Length != 17) return;
             ocean.GetPropertyBlock(properties);
             properties.SetMatrix(HullTransform, transform.worldToLocalMatrix);
+            float maxSpd = helm ? Mathf.Max(7f, helm.MaxForwardSpeed) : 22f;
             properties.SetVector(HullRange, new Vector4(hullLength.x, hullLength.y, 1f,
-                Application.IsPlaying(gameObject) ? Mathf.Clamp(helm.Speed / 7f, -1f, 1f) : 0f));
+                Application.IsPlaying(gameObject) ? Mathf.Clamp(helm.Speed / maxSpd, -1f, 1f) : 0f));
             properties.SetVectorArray(HullWidths, hullWidths);
             ocean.SetPropertyBlock(properties);
         }

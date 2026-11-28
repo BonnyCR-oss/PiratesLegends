@@ -1,0 +1,30 @@
+{
+  "name": "ForjafuegoShaco",
+  "targetHeight": 1.88,
+  "rawHeight": 0.8975,
+  "rawMinZ": -0.006,
+  "recommendedScale": 2.09461,
+  "actions": [
+    "Idle1",
+    "Run",
+    "Attack1",
+    "Attack2",
+    "Crit",
+    "Spell1",
+    "Spell3",
+    "Death"
+  ],
+  "materials": {
+    "Body": "ForjafuegoShaco_Image_0.png",
+    "Head": "ForjafuegoShaco_Image_1.png",
+    "Head1": "ForjafuegoShaco_Image_2.png",
+    "Ball": "ForjafuegoShaco_Image_3.png",
+    "Arm": "ForjafuegoShaco_Image_4.png",
+    "Disc": "ForjafuegoShaco_Image_5.png",
+    "ArmYellow": "ForjafuegoShaco_Image_6.png",
+    "EyesM": "ForjafuegoShaco_Image_7.png",
+    "VFXP2": "ForjafuegoShaco_Image_8.png",
+    "Weapon_L": "ForjafuegoShaco_Image_9.png",
+    "WL": "ForjafuegoShaco_Image_10.png"
+  }
+}
