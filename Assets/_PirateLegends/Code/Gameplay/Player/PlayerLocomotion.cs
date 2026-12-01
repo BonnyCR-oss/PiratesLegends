@@ -138,10 +138,12 @@ namespace PirateLegends.Player
             if (animator)
             {
                 if (!usingAbility && Grounded && input.AttackPressed && !animator.IsInTransition(0)
-                    && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack"))
+                    && !animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack")
+                    && (!fireAbility || fireAbility.CanCast))
                 {
                     horizontalVelocity = Vector3.zero;
                     animator.SetTrigger(Attack);
+                    if (fireAbility) fireAbility.OnCastTriggered();
                 }
                 var actual = horizontalVelocity; actual.y = 0;
                 float speed = actual.magnitude;

@@ -7,8 +7,8 @@ Shader "PirateLegends/ForjafuegoLava"
         _EdgeColor ("Molten Edge", Color) = (0.95, 0.20, 0.01, 1.0)
         _CrustColor ("Cooling Basalt Crust", Color) = (0.06, 0.05, 0.05, 1.0)
         _FlowSpeed ("Flow Speed (XY=Layer1, ZW=Layer2)", Vector) = (0.025, 0.11, -0.035, 0.07)
-        _EmissionStrength ("HDR Emission Strength", Range(1.0, 10.0)) = 3.6
-        _PulseSpeed ("Thermal Pulse Speed", Range(0.2, 6.0)) = 1.6
+        _EmissionStrength ("HDR Emission Strength", Range(1.0, 10.0)) = 4.5
+        _PulseSpeed ("Thermal Pulse Speed", Range(0.2, 6.0)) = 1.8
     }
     SubShader
     {

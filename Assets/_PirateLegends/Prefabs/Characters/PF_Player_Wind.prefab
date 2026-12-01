@@ -13,6 +13,8 @@ GameObject:
   - component: {fileID: 1700930093998986192}
   - component: {fileID: 3342486860373058395}
   - component: {fileID: 6520938788662498699}
+  - component: {fileID: 256516824485382991}
+  - component: {fileID: 3956905699845844729}
   m_Layer: 0
   m_Name: PF_Player_Wind
   m_TagString: Player
@@ -109,6 +111,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.WindAbilities
   ability1Duration: 2.5
   ability2Duration: 2.4
+--- !u!114 &256516824485382991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9196235538457665609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1d3ac065d7828f6a883b58581c24371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.PlayerHealth
+  maxHealth: 180
+  invulnerabilitySeconds: 0.35
+  regenDelaySeconds: 5.5
+  regenPerSecond: 8
+  respawnDelaySeconds: 2.6
+--- !u!114 &3956905699845844729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9196235538457665609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0dd653fdeeeae3fb910bfcd981d780e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.ElementalBasicAttack
+  element: 2
+  saberPrefab: {fileID: 919132149155446097, guid: 9134f9a8fe600b69499e5384f10b4964, type: 3}
+  slashArcPrefab: {fileID: 919132149155446097, guid: 4d5e050b2c77d877b8ef9a1923f66ddb, type: 3}
+  crossSlashPrefab: {fileID: 919132149155446097, guid: fae31c1e5e1bf4d9aa8ac8d6c08b29bb, type: 3}
+  wavePrefab: {fileID: 919132149155446097, guid: 79dde43528e8e63bdbdababbc9037d59, type: 3}
+  piratePistolPrefab: {fileID: 919132149155446097, guid: edc3f0065b7110fc3a44531f0ae1a894, type: 3}
+  elementalBulletPrefab: {fileID: 919132149155446097, guid: f8ba38a5a4fd3463ea4908598e666621, type: 3}
+  slashMaterial: {fileID: 2100000, guid: 135de0a31a83bbc19a6e84ffe7049f86, type: 2}
+  sparkMaterial: {fileID: 2100000, guid: bb5bca4279101ecefb87e949449520c6, type: 2}
+  auraParticleMaterial: {fileID: 2100000, guid: 6c206224eb54ff61c814a85c19962cfb, type: 2}
+  bladeSheathMaterial: {fileID: 2100000, guid: 23e667c624e9c4beda0f4fe536996978, type: 2}
+  smokeMaterial: {fileID: 2100000, guid: 04b88ef7bfad9015390f3d30785e44af, type: 2}
+  saberWorldScale: 0.62
+  comboResetSeconds: 1.25
+  hit1Duration: 0.52
+  hit2Duration: 0.52
+  hit3Duration: 0.78
+  lungeDistance: 2
 --- !u!1001 &7113617892115584079
 PrefabInstance:
   m_ObjectHideFlags: 0

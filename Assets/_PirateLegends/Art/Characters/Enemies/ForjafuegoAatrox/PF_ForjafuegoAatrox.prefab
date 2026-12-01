@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4677612213919094552}
   - component: {fileID: 1351933412154057282}
   - component: {fileID: 5107658353381654414}
+  - component: {fileID: 4937761142958675784}
   m_Layer: 0
   m_Name: PF_ForjafuegoAatrox
   m_TagString: Untagged
@@ -82,6 +83,29 @@ MonoBehaviour:
   smokeMat: {fileID: 2100000, guid: f1dd8ba9ace3e60b6b60281ccc8f666a, type: 2}
   primaryColor: {r: 1, g: 0.16, b: 0.04, a: 1}
   secondaryColor: {r: 1, g: 0.58, b: 0.14, a: 1}
+--- !u!114 &4937761142958675784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6744435523188482766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42651edc221ee4873b4c9c976af0d57a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Enemies.ForjafuegoEnemyCombat
+  kind: 0
+  displayName: "JEFE \xB7 Capit\xE1n Forjafuego"
+  maxHealth: 480
+  moveSpeed: 4.4
+  aggroRange: 28
+  attackRange: 3.45
+  leashRange: 55
+  attackDamage: 28
+  attackCooldown: 1.95
+  respawnSeconds: 16
+  healthBarHeight: 3.25
 --- !u!1001 &1676037384882957674
 PrefabInstance:
   m_ObjectHideFlags: 0

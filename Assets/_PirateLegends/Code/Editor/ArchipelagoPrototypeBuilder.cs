@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -420,10 +421,66 @@ public static class ArchipelagoPrototypeBuilder
         return h;
     }
 
+    static float EscarchaHeight(float lx, float lz)
+    {
+        // ULTRA-MONUMENTAL 1600x1600m ISLA ESCARCHA — Fiordo del Puerto, Ciudad Nórdica Helada y Ciudadela Glacial de 195m!
+        float r = Mathf.Sqrt(lx * lx / (645f * 645f) + lz * lz / (605f * 605f));
+        float h = -10f + 22f * (1f - Smooth(.48f, 1.06f, r));
+        // Colossal northern glacial mountain & summit for the Glacial Citadel (-18, 320)
+        h += 178f * Mathf.Exp(-((lx + 18f) * (lx + 18f) / 48000f + (lz - 320f) * (lz - 320f) / 44000f));
+        // Western jagged glacier peaks (-340, 120) & eastern frost cliffs (360, 80)
+        h += 76f * Mathf.Exp(-((lx + 340f) * (lx + 340f) / 26000f + (lz - 120f) * (lz - 120f) / 28000f));
+        h += 68f * Mathf.Exp(-((lx - 360f) * (lx - 360f) / 24000f + (lz - 80f) * (lz - 80f) / 26000f));
+        // Organic snowdrift & alpine ridge noise
+        h += 9.5f * (Mathf.PerlinNoise((lx + 5303f) * .0085f, (lz + 5303f) * .0085f) - .45f) * (1f - Smooth(.72f, 1.02f, r));
+        // Southern harbor fjord cove around (22, -480)
+        h -= 14f * Mathf.Exp(-((lx - 22f) * (lx - 22f) / 8800f + (lz + 495f) * (lz + 495f) / 7200f));
+        // Flat Nordic Frost Town plateau around (28, -145) — wide 360x280m livable arctic town!
+        float townPad = Mathf.Sqrt(Mathf.Pow((lx - 28f) / 185f, 2f) + Mathf.Pow((lz + 145f) / 145f, 2f));
+        h = Mathf.Lerp(h, 16.5f, 1f - Smooth(.72f, 1.15f, townPad));
+        // Flatten Citadel Summit Boss Arena around (-18, 320)
+        float summitPad = Vector2.Distance(new Vector2(lx, lz), new Vector2(-18f, 320f));
+        h = Mathf.Lerp(h, 182f, 1f - Smooth(42f, 78f, summitPad));
+        // Smooth landing ramp from southern dock (x = 22, z in [-505, -310])
+        float dockRamp = (1f - Smooth(16f, 32f, Mathf.Abs(lx - 22f))) * Smooth(-510f, -478f, lz) * (1f - Smooth(-345f, -305f, lz));
+        float rampY = Mathf.Lerp(2.0f, 16.5f, Mathf.InverseLerp(-482f, -325f, lz));
+        h = Mathf.Lerp(h, rampY, dockRamp);
+        return h;
+    }
+
+    static float CoronaNegraHeight(float lx, float lz)
+    {
+        // FINAL BOSS ISLAND 1800x1800m — ISLA DE LA CORONA NEGRA (Asiento de Darius Vhal)
+        float r = Mathf.Sqrt(lx * lx / (720f * 720f) + lz * lz / (680f * 680f));
+        float h = -12f + 24f * (1f - Smooth(.46f, 1.06f, r));
+        // Colossal Northern Obsidian Citadel Peak (-16, 360) -> 205m Summit Boss Arena!
+        h += 196f * Mathf.Exp(-((lx + 16f) * (lx + 16f) / 56000f + (lz - 360f) * (lz - 360f) / 52000f));
+        // Jagged Twin Obsidian Horns flanking West (-390, 140) and East (400, 120)
+        h += 105f * Mathf.Exp(-((lx + 390f) * (lx + 390f) / 28000f + (lz - 140f) * (lz - 140f) / 30000f));
+        h += 98f  * Mathf.Exp(-((lx - 400f) * (lx - 400f) / 26000f + (lz - 120f) * (lz - 120f) / 28000f));
+        // Sharp volcanic ridge noise
+        h += 12f * (Mathf.PerlinNoise((lx + 6404f) * .009f, (lz + 6404f) * .009f) - .45f) * (1f - Smooth(.72f, 1.02f, r));
+        // Southern Dread Harbor Cove around (22, -550)
+        h -= 16f * Mathf.Exp(-((lx - 22f) * (lx - 22f) / 9600f + (lz + 560f) * (lz + 560f) / 8200f));
+        // Wide Fortified Dread Garrison Fortress City Plateau around (24, -165)
+        float cityPad = Mathf.Sqrt(Mathf.Pow((lx - 24f) / 210f, 2f) + Mathf.Pow((lz + 165f) / 160f, 2f));
+        h = Mathf.Lerp(h, 18.5f, 1f - Smooth(.72f, 1.15f, cityPad));
+        // Colossal Flat Final Boss Summit Arena around (-16, 360)
+        float bossPad = Vector2.Distance(new Vector2(lx, lz), new Vector2(-16f, 360f));
+        h = Mathf.Lerp(h, 204f, 1f - Smooth(52f, 92f, bossPad));
+        // Smooth Dread Harbor landing ramp (x=22, z in [-575, -355])
+        float dockRamp = (1f - Smooth(16f, 34f, Mathf.Abs(lx - 22f))) * Smooth(-580f, -545f, lz) * (1f - Smooth(-390f, -350f, lz));
+        float rampY = Mathf.Lerp(2.0f, 18.5f, Mathf.InverseLerp(-550f, -365f, lz));
+        h = Mathf.Lerp(h, rampY, dockRamp);
+        return h;
+    }
+
     static float CustomIslandHeight(IslandSpec spec, float lx, float lz)
     {
         if (spec.id == "Forjafuego") return ForjafuegoHeight(lx, lz);
         if (spec.id == "Tormentaria") return TormentariaHeight(lx, lz);
+        if (spec.id == "Escarcha") return EscarchaHeight(lx, lz);
+        if (spec.id == "CoronaNegra") return CoronaNegraHeight(lx, lz);
         float r = Mathf.Sqrt(lx * lx / (98f * 98f) + lz * lz / (88f * 88f));
         float h = -8f + 16.5f * (1f - Smooth(.46f, 1.20f, r));
         // Main peak / volcano / glacier / citadel mount
@@ -1249,7 +1306,7 @@ public static class ArchipelagoPrototypeBuilder
                 shopLabel = "Tienda_Taller_de_Artilleria",
                 allyLabel = "Recluta_Artillero",
                 bossLabel = "Capitan_Forjafuego",
-                center = new Vector2(-3400f, 2400f),
+                center = new Vector2(-7600f, 5200f),
                 terrainSize = 1200f,
                 maxHeight = 220f,
                 peakHeight = 31f,
@@ -1274,7 +1331,7 @@ public static class ArchipelagoPrototypeBuilder
                 shopLabel = "Tienda_Taller_de_Navegacion",
                 allyLabel = "Recluta_Tirador",
                 bossLabel = "Capitan_Tormentaria",
-                center = new Vector2(3400f, 2600f),
+                center = new Vector2(7800f, 5600f),
                 terrainSize = 1600f,
                 maxHeight = 260f,
                 peakHeight = 36f,
@@ -1299,10 +1356,10 @@ public static class ArchipelagoPrototypeBuilder
                 shopLabel = "Tienda_Astillero",
                 allyLabel = "Recluta_Guerrero",
                 bossLabel = "Capitan_Escarcha",
-                center = new Vector2(-450f, 4800f),
-                terrainSize = 256f,
-                maxHeight = 64f,
-                peakHeight = 29f,
+                center = new Vector2(-2600f, 12600f),
+                terrainSize = 1600f,
+                maxHeight = 260f,
+                peakHeight = 185f,
                 calderaDepth = 0f,
                 ridgeBoost = 12f,
                 grassA = new Color(.72f, .83f, .90f),
@@ -1324,10 +1381,10 @@ public static class ArchipelagoPrototypeBuilder
                 shopLabel = "Trono_Corona_Negra",
                 allyLabel = "Estandarte_Corona_Negra",
                 bossLabel = "JefeFinal_Darius_Vhal",
-                center = new Vector2(520f, 7900f),
-                terrainSize = 256f,
-                maxHeight = 64f,
-                peakHeight = 36f,
+                center = new Vector2(2600f, 21200f),
+                terrainSize = 1800f,
+                maxHeight = 290f,
+                peakHeight = 205f,
                 calderaDepth = 0f,
                 ridgeBoost = 16f,
                 grassA = new Color(.16f, .17f, .15f),
@@ -1410,11 +1467,25 @@ public static class ArchipelagoPrototypeBuilder
                 h[z, x] = Mathf.Clamp01((CustomIslandHeight(spec, lx, lz) + 12f) / maxH);
             }
             td.SetHeights(0, 0, h);
+            var esSnowLayer   = spec.id == "Escarcha" ? CreateEsTerrainLayer("TL_Escarcha_PBR_Snow",   "T_ES_SnowDrift_Albedo.png",  "T_ES_SnowDrift_Normal.png",  22f, .24f) : null;
+            var esIceLayer    = spec.id == "Escarcha" ? CreateEsTerrainLayer("TL_Escarcha_PBR_Ice",    "T_ES_GlacialIce_Albedo.png", "T_ES_GlacialIce_Normal.png", 18f, .62f) : null;
+            var esRockLayer   = spec.id == "Escarcha" ? CreateEsTerrainLayer("TL_Escarcha_PBR_Rock",   "T_ES_FrostRock_Albedo.png",  "T_ES_FrostRock_Normal.png",  24f, .22f) : null;
+            var esCobbleLayer = spec.id == "Escarcha" ? CreateEsTerrainLayer("TL_Escarcha_PBR_Cobble", "T_ES_IceCobble_Albedo.png",  "T_ES_IceCobble_Normal.png",  12f, .38f) : null;
+
+            var cnAshLayer   = spec.id == "CoronaNegra" ? CreateCnTerrainLayer("TL_Corona_PBR_Ash",    "T_CN_ObsidianAsh_Albedo.png",    "T_CN_ObsidianAsh_Normal.png",    22f, .18f) : null;
+            var cnVeinLayer  = spec.id == "CoronaNegra" ? CreateCnTerrainLayer("TL_Corona_PBR_Veins",  "T_CN_CrimsonVeins_Albedo.png",   "T_CN_CrimsonVeins_Normal.png",   18f, .35f) : null;
+            var cnRockLayer  = spec.id == "CoronaNegra" ? CreateCnTerrainLayer("TL_Corona_PBR_Rock",   "T_CN_DarkBasalt_Albedo.png",     "T_CN_DarkBasalt_Normal.png",     24f, .24f) : null;
+            var cnPaveLayer  = spec.id == "CoronaNegra" ? CreateCnTerrainLayer("TL_Corona_PBR_Paving", "T_CN_FortressPaving_Albedo.png", "T_CN_FortressPaving_Normal.png", 12f, .36f) : null;
+
             td.terrainLayers = spec.id == "Forjafuego"
                 ? new[] { ffSandLayer, ffEarthLayer, ffRockLayer }
                 : spec.id == "Tormentaria"
                     ? new[] { tmSandLayer, tmGrassLayer, tmRockLayer, tmCityPavingLayer }
-                    : new[] { sandLayer, midLayer, peakLayer };
+                    : spec.id == "Escarcha"
+                        ? new[] { esSnowLayer, esIceLayer, esRockLayer, esCobbleLayer }
+                        : spec.id == "CoronaNegra"
+                            ? new[] { cnAshLayer, cnVeinLayer, cnRockLayer, cnPaveLayer }
+                            : new[] { sandLayer, midLayer, peakLayer };
 
             int layerCount = td.terrainLayers.Length;
             var alpha = new float[aRes, aRes, layerCount];
@@ -1451,6 +1522,21 @@ public static class ArchipelagoPrototypeBuilder
                     float labTerrace = 1f - Smooth(.68f, 1.12f, Mathf.Sqrt(Mathf.Pow((lx - 350f) / 94f, 2f) + Mathf.Pow((lz + 125f) / 90f, 2f)));
                     cityPave = Mathf.Clamp01(Mathf.Max(Mathf.Max(megaPad, portPad), Mathf.Max(Mathf.Max(bossArena, spireTerrace), Mathf.Max(labTerrace, route))));
                     cityPave *= (1f - Smooth(24f, 40f, slope));
+                }
+                else if (spec.id == "Escarcha")
+                {
+                    float townP = 1f - Smooth(.72f, 1.08f, Mathf.Sqrt(Mathf.Pow((lx - 28f) / 182f, 2f) + Mathf.Pow((lz + 145f) / 142f, 2f)));
+                    float roadP = (1f - Smooth(6f, 14f, Mathf.Abs(lx - 22f))) * Smooth(-495f, -455f, lz) * (1f - Smooth(320f, 360f, lz));
+                    route = roadP;
+                    cityPave = Mathf.Clamp01(Mathf.Max(townP, roadP)) * (1f - Smooth(24f, 38f, slope));
+                }
+                else if (spec.id == "CoronaNegra")
+                {
+                    float fortP = 1f - Smooth(.72f, 1.08f, Mathf.Sqrt(Mathf.Pow((lx - 24f) / 205f, 2f) + Mathf.Pow((lz + 165f) / 155f, 2f)));
+                    float roadP = (1f - Smooth(7f, 15f, Mathf.Abs(lx - 22f))) * Smooth(-565f, -525f, lz) * (1f - Smooth(365f, 405f, lz));
+                    float arenaP = 1f - Smooth(46f, 74f, Vector2.Distance(p, new Vector2(-16f, 360f)));
+                    route = roadP;
+                    cityPave = Mathf.Clamp01(Mathf.Max(Mathf.Max(fortP, roadP), arenaP)) * (1f - Smooth(26f, 40f, slope));
                 }
                 else
                 {
@@ -2471,6 +2557,422 @@ public static class ArchipelagoPrototypeBuilder
                 }
                 continue;
             }
+            else if (spec.id == "Escarcha")
+            {
+                // ULTRA-MONUMENTAL 1600x1600m ISLA ESCARCHA — Ciudad Nórdica Helada, Barco Congelado, Ciudadela Glacial, Ventisca y Aurora Boreal!
+                var esMats = EnsureEscarchaPbrMaterials();
+                var esDockGroup = Group(spec.dockRootName, harborRoot);
+                esDockGroup.transform.position = new Vector3(spec.center.x, 0f, spec.center.y);
+                for (int i = 0; i < 82; i++)
+                    Cube("Tablon_" + i, esDockGroup.transform, new Vector3(22f, 1.9f, -476f - i), new Vector3(7.4f, .24f, .92f), i % 4 == 0 ? woodMat : paleWoodMat);
+                for (int i = 0; i < 21; i++)
+                foreach (float px in new[] { 18.4f, 25.6f })
+                {
+                    Cylinder("Pilote", esDockGroup.transform, new Vector3(px, -.6f, -476f - i * 4), new Vector3(.34f, 3.6f, .34f), woodMat);
+                    if (i < 20) Cube("Baranda", esDockGroup.transform, new Vector3(px, 2.68f, -478f - i * 4), new Vector3(.16f, .16f, 3.8f), woodMat);
+                }
+                MarkStatic(esDockGroup);
+                var esDockPt = Group("Punto_embarque_" + spec.id, esDockGroup.transform);
+                esDockPt.transform.localPosition = new Vector3(22f, 2.05f, -556.5f);
+                allDockPoints.Add(esDockPt.transform);
+
+                var esSetGroup = Group(spec.settlementRootName, settlementRoot).transform;
+                // Monumental Nordic Harbor Arch Gate + Watchtowers flanking the entrance
+                PlaceEscarchaKit("NordicArchGate", "Arco_Puerto_Escarcha", esSetGroup, WorldAt(22f, -342f), 0f, 1.35f, esMats);
+                PlaceEscarchaKit("FrostWatchtower", "Torre_Puerto_Oeste", esSetGroup, WorldAt(-6f, -345f), 15f, 1.15f, esMats);
+                PlaceEscarchaKit("FrostWatchtower", "Torre_Puerto_Este",  esSetGroup, WorldAt(50f, -345f), -15f, 1.15f, esMats);
+
+                // Frozen Pirate Shipwreck trapped in the western glacier bay!
+                PlaceEscarchaKit("FrozenShipwreck", "Barco_Congelado_Escarcha", esSetGroup, WorldAt(-92f, -360f, -0.4f), 32f, 1.65f, esMats);
+                PlaceEscarchaKit("CrystalCluster",  "Cristales_Barco_1", esSetGroup, WorldAt(-78f, -352f), 18f, 1.8f, esMats);
+
+                // Walled Nordic Frost Town around (28, -145)
+                for (int w = -6; w <= 6; w++)
+                {
+                    if (Mathf.Abs(w) <= 1) continue; // South gate opening
+                    PlaceEscarchaKit("IceWallSegment", "Muralla_Sur_" + w,   esSetGroup, WorldAt(28f + w * 18f, -268f), 0f, 1.12f, esMats);
+                    PlaceEscarchaKit("IceWallSegment", "Muralla_Norte_" + w, esSetGroup, WorldAt(28f + w * 18f, -24f),  180f, 1.12f, esMats);
+                }
+                for (int w = -5; w <= 5; w++)
+                {
+                    PlaceEscarchaKit("IceWallSegment", "Muralla_Oeste_" + w, esSetGroup, WorldAt(-98f, -145f + w * 20f), 90f, 1.12f, esMats);
+                    PlaceEscarchaKit("IceWallSegment", "Muralla_Este_" + w,  esSetGroup, WorldAt(154f, -145f + w * 20f), -90f, 1.12f, esMats);
+                }
+                foreach (var corner in new[] { (-98f, -268f), (154f, -268f), (-98f, -24f), (154f, -24f) })
+                    PlaceEscarchaKit("IceBastion", "Bastion_Escarcha", esSetGroup, WorldAt(corner.Item1, corner.Item2), 0f, 1.25f, esMats);
+
+                // Grand Central Plaza: Nordic Longhouse (Astillero), Ice Tavern, Crystal Obelisk & Market Stalls
+                PlaceEscarchaKit("NordicLonghouse", "Astillero_Escarcha", esSetGroup, WorldAt(28f, -84f), 0f, 1.32f, esMats);
+                PlaceEscarchaKit("IceTavern", "Taberna_Helada_Escarcha", esSetGroup, WorldAt(-32f, -148f), 90f, 1.28f, esMats);
+                PlaceEscarchaKit("IceTavern", "Gremio_Hielo_Escarcha",   esSetGroup, WorldAt(88f, -148f), -90f, 1.22f, esMats);
+                PlaceEscarchaKit("FrozenCrystalObelisk", "Obelisco_Plaza_Escarcha", esSetGroup, WorldAt(28f, -152f), 0f, 1.55f, esMats);
+                for (int c = 0; c < 6; c++)
+                {
+                    float ca = (c / 6f) * Mathf.PI * 2f;
+                    PlaceEscarchaKit("CrystalCluster", "Cristal_Plaza_" + c, esSetGroup, WorldAt(28f + Mathf.Cos(ca) * 16f, -152f + Mathf.Sin(ca) * 16f), ca * Mathf.Rad2Deg, 1.15f, esMats);
+                }
+                for (int m = 0; m < 8; m++)
+                {
+                    float mx = (m < 4 ? -4f : 60f) + (m % 2) * 13f;
+                    float mz = -182f + ((m % 4) / 2) * 18f;
+                    PlaceEscarchaKit("NordicMarketStall", "Puesto_Nordico_" + m, esSetGroup, WorldAt(mx, mz), (m % 2 == 0) ? 0f : 180f, 1.15f, esMats);
+                }
+
+                // DENSE MULTI-BLOCK NORDIC CITY ("CIUDAD DE ESCARCHA") — 26 Detailed 2-Story Townhouses + Streets, Alleys & Warm Street Lamps!
+                Vector2[] cityBlocks = {
+                    // SW Quarter
+                    new Vector2(-78f, -238f), new Vector2(-54f, -238f), new Vector2(-28f, -238f),
+                    new Vector2(-78f, -206f), new Vector2(-54f, -206f), new Vector2(-24f, -206f),
+                    new Vector2(-78f, -172f),
+                    // SE Quarter
+                    new Vector2(68f, -238f),  new Vector2(96f, -238f),  new Vector2(124f, -238f),
+                    new Vector2(72f, -206f),  new Vector2(100f, -206f), new Vector2(126f, -206f),
+                    new Vector2(126f, -172f),
+                    // NW Quarter
+                    new Vector2(-78f, -114f), new Vector2(-54f, -114f), new Vector2(-78f, -82f),
+                    new Vector2(-50f, -82f),  new Vector2(-22f, -82f),  new Vector2(-76f, -52f),
+                    new Vector2(-46f, -52f),
+                    // NE Quarter
+                    new Vector2(124f, -114f), new Vector2(92f, -82f),   new Vector2(122f, -82f),
+                    new Vector2(88f, -52f),   new Vector2(120f, -52f)
+                };
+                var mistMat = CreateEsParticleMat("MAT_ES_FrostMist", "T_ES_FrostMist.png", new Color(0.75f, 0.92f, 1.0f, 0.35f), false);
+                for (int i = 0; i < cityBlocks.Length; i++)
+                {
+                    Vector3 hp = WorldAt(cityBlocks[i].x, cityBlocks[i].y);
+                    float yaw = cityBlocks[i].x < 28f ? 90f : -90f;
+                    if (cityBlocks[i].y < -225f) yaw = 0f;
+                    else if (cityBlocks[i].y > -65f) yaw = 180f;
+                    PlaceEscarchaKit(i % 2 == 0 ? "FrostHouseA" : "FrostHouseB", "Casa_Ciudad_Escarcha_" + i, esSetGroup, hp, yaw, 1.18f, esMats);
+
+                    // Warm glowing Nordic street lamp + cozy golden point light on alternating blocks!
+                    if (i % 2 == 0)
+                    {
+                        Vector3 lp = WorldAt(cityBlocks[i].x + (cityBlocks[i].x < 28f ? 9.5f : -9.5f), cityBlocks[i].y - 6.0f);
+                        PlaceEscarchaKit("FrostLampPost", "Farol_Ciudad_Escarcha_" + i, esSetGroup, lp, yaw, 1.15f, esMats, addCollider: false);
+                        var lgo = new GameObject("Luz_Farol_Escarcha_" + i);
+                        lgo.transform.SetParent(esSetGroup, true);
+                        lgo.transform.position = lp + Vector3.up * 6.0f;
+                        var pl = lgo.AddComponent<Light>();
+                        pl.type = LightType.Point;
+                        pl.color = new Color(1.0f, 0.72f, 0.32f);
+                        pl.intensity = 10f;
+                        pl.range = 24f;
+                        pl.shadows = LightShadows.None;
+                    }
+                    // Cozy rising hearth chimney smoke on every 3rd house!
+                    if (i % 3 == 0)
+                    {
+                        var smGo = new GameObject("Humo_Chimenea_Escarcha_" + i);
+                        smGo.transform.SetParent(esSetGroup, true);
+                        smGo.transform.position = hp + Vector3.up * 12.5f;
+                        var sps = smGo.AddComponent<ParticleSystem>();
+                        var sm = sps.main; sm.loop = true; sm.prewarm = true; sm.simulationSpace = ParticleSystemSimulationSpace.World;
+                        sm.startLifetime = new ParticleSystem.MinMaxCurve(3.5f, 5.5f);
+                        sm.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+                        sm.startSize = new ParticleSystem.MinMaxCurve(1.4f, 3.2f);
+                        sm.startColor = new Color(0.82f, 0.88f, 0.94f, 0.30f);
+                        sm.maxParticles = 30;
+                        var sem = sps.emission; sem.rateOverTime = 5f;
+                        var svel = sps.velocityOverLifetime; svel.enabled = true;
+                        svel.x = new ParticleSystem.MinMaxCurve(-1.4f, -0.4f);
+                        svel.y = new ParticleSystem.MinMaxCurve(1.2f, 2.2f);
+                        svel.z = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f);
+                        var sren = smGo.GetComponent<ParticleSystemRenderer>();
+                        sren.sharedMaterial = mistMat; sren.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    }
+                }
+                // Interior Watchtowers overlooking the city quarters
+                foreach (var wt in new[] { (-42f, -150f), (96f, -150f), (-10f, -264f), (66f, -264f) })
+                    PlaceEscarchaKit("FrostWatchtower", "Torre_Ciudad_Escarcha", esSetGroup, WorldAt(wt.Item1, wt.Item2), 0f, 1.15f, esMats);
+
+                // Glacial Archway & Crystal Obelisk Avenue ascending to the Frozen Summit
+                PlaceEscarchaKit("GlacierArch", "Arco_Glaciar_Cumbre", esSetGroup, WorldAt(10f, 88f), 12f, 1.55f, esMats);
+                for (int ob = 0; ob < 5; ob++)
+                {
+                    float oz = 18f + ob * 52f;
+                    PlaceEscarchaKit("FrozenCrystalObelisk", "Obelisco_Ruta_O_" + ob, esSetGroup, WorldAt(-18f - 18f, oz), 15f, 1.15f, esMats);
+                    PlaceEscarchaKit("FrozenCrystalObelisk", "Obelisco_Ruta_E_" + ob, esSetGroup, WorldAt(-18f + 18f, oz), -15f, 1.15f, esMats);
+                }
+
+                // COLOSSAL SUMMIT GLACIAL CITADEL (Boss Arena at -18, 320, Y=182m!)
+                Vector3 citadelPos = WorldAt(-18f, 320f);
+                PlaceEscarchaKit("GlacialCitadel", "Ciudadela_Glacial_Escarcha", esSetGroup, citadelPos, 0f, 1.45f, esMats);
+                var beaconGo = new GameObject("Luz_Faro_Ciudadela_Escarcha");
+                beaconGo.transform.SetParent(esSetGroup, true);
+                beaconGo.transform.position = citadelPos + Vector3.up * 44f;
+                var beaconLight = beaconGo.AddComponent<Light>();
+                beaconLight.type = LightType.Point;
+                beaconLight.color = new Color(0.28f, 0.92f, 1.0f);
+                beaconLight.intensity = 28f;
+                beaconLight.range = 160f;
+                beaconLight.shadows = LightShadows.None;
+                var esBossPt = Group("Aparicion_Jefe_" + spec.bossLabel, esSetGroup);
+                esBossPt.transform.position = citadelPos + Vector3.back * 32f;
+
+                // REAL CURVED 3D AURORA BOREALIS SKY RIBBONS powered by PirateLegends/EscarchaAurora shader!
+                var auroraShader = Shader.Find("PirateLegends/EscarchaAurora") ?? Shader.Find("Universal Render Pipeline/Unlit");
+                var auroraMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/MAT_ES_AuroraShader.mat");
+                if (!auroraMat) { auroraMat = new Material(auroraShader); AssetDatabase.CreateAsset(auroraMat, "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/MAT_ES_AuroraShader.mat"); }
+                else if (auroraMat.shader != auroraShader) auroraMat.shader = auroraShader;
+                EditorUtility.SetDirty(auroraMat);
+
+                var snowMat = CreateEsParticleMat("MAT_ES_Snowflake", "T_ES_Snowflake.png", new Color(0.90f, 0.97f, 1.0f, 0.90f), true);
+                var auroraAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Environment/EscarchaIsland/Models/ES_AuroraSkyCurtain.fbx");
+                var auroraList = new List<Transform>();
+                for (int a = 0; a < 4; a++)
+                {
+                    GameObject q = auroraAsset ? (GameObject)PrefabUtility.InstantiatePrefab(auroraAsset) : GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    q.name = "Aurora_Boreal_3D_" + a;
+                    foreach (var c in q.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+                    q.transform.SetParent(esSetGroup, true);
+                    q.transform.position = new Vector3(spec.center.x + (a - 1.5f) * 210f, 245f + (a % 2) * 32f, spec.center.y + 80f + (a % 2) * 190f);
+                    q.transform.rotation = Quaternion.Euler(0f, a * 28f - 35f, 0f);
+                    q.transform.localScale = auroraAsset ? new Vector3(1.45f, 1.35f, 1.45f) : new Vector3(460f, 95f, 1f);
+                    foreach (var mr in q.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        mr.sharedMaterial = auroraMat;
+                        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    }
+                    auroraList.Add(q.transform);
+                }
+
+                // Runtime Blizzard Snow, Frost Mist, Arctic Fog & Aurora Controller!
+                var frostCtrl = esSetGroup.gameObject.AddComponent<EscarchaFrostController>();
+                frostCtrl.Configure(new Vector3(spec.center.x, 0f, spec.center.y), 1120f, snowMat, mistMat, auroraMat, auroraList.ToArray(), beaconLight);
+
+                // Dense Snow-Laden Nordic Pine Forest + Crystal Clusters + Coastal Icebergs!
+                var esNatGroup = Group(spec.natureRootName, natureRoot).transform;
+                int pines = 0;
+                for (int i = 0; i < 420 && pines < 145; i++)
+                {
+                    float lx = R(-540f, 540f), lz = R(-420f, 440f);
+                    float y = GroundAt(lx, lz);
+                    if (y < 4.5f || y > 92f) continue;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(28f, -145f)) < 175f) continue;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(-18f, 320f)) < 95f) continue;
+                    if (Mathf.Abs(lx - 22f) < 30f && lz < -260f) continue;
+                    PlaceEscarchaKit(pines % 2 == 0 ? "FrostPineTreeA" : "FrostPineTreeB", "Pino_Nevado_" + pines, esNatGroup, new Vector3(spec.center.x + lx, y - .3f, spec.center.y + lz), R(0f, 360f), R(1.1f, 1.95f), esMats, addCollider: false);
+                    pines++;
+                }
+                for (int i = 0; i < 75; i++)
+                {
+                    float ang = R(0f, Mathf.PI * 2f), rad = R(.72f, 1.08f);
+                    float lx = Mathf.Cos(ang) * 635f * rad, lz = Mathf.Sin(ang) * 595f * rad;
+                    if (Mathf.Abs(lx - 22f) < 48f && lz < -380f) continue;
+                    float y = GroundAt(lx, lz);
+                    PlaceEscarchaKit(i % 3 == 0 ? "CrystalCluster" : "IcebergRockA", "Iceberg_Escarcha_" + i, esNatGroup, new Vector3(spec.center.x + lx, Mathf.Max(-1.2f, y - 0.8f), spec.center.y + lz), R(0f, 360f), R(1.6f, 4.4f), esMats, addCollider: true);
+                }
+                continue;
+            }
+            else if (spec.id == "CoronaNegra")
+            {
+                // APOCALYPTIC FINAL BOSS ISLAND 1800x1800m — ISLA DE LA CORONA NEGRA (Darius Vhal)
+                var cnMats = EnsureCoronaNegraPbrMaterials();
+                var cnDockGroup = Group(spec.dockRootName, harborRoot);
+                cnDockGroup.transform.position = new Vector3(spec.center.x, 0f, spec.center.y);
+                for (int i = 0; i < 88; i++)
+                    Cube("Tablon_" + i, cnDockGroup.transform, new Vector3(22f, 1.9f, -545f - i), new Vector3(8.0f, .24f, .92f), darkStoneMat);
+                for (int i = 0; i < 22; i++)
+                foreach (float px in new[] { 18.2f, 25.8f })
+                {
+                    Cylinder("Pilote", cnDockGroup.transform, new Vector3(px, -.6f, -545f - i * 4), new Vector3(.36f, 3.6f, .36f), darkStoneMat);
+                    if (i < 21) Cube("Baranda", cnDockGroup.transform, new Vector3(px, 2.68f, -547f - i * 4), new Vector3(.18f, .18f, 3.8f), darkStoneMat);
+                }
+                MarkStatic(cnDockGroup);
+                var cnDockPt = Group("Punto_embarque_" + spec.id, cnDockGroup.transform);
+                cnDockPt.transform.localPosition = new Vector3(22f, 2.05f, -631.5f);
+                allDockPoints.Add(cnDockPt.transform);
+
+                var cnSetGroup = Group(spec.settlementRootName, settlementRoot).transform;
+                var lightningTargets = new List<Vector3>();
+
+                // Colossal 36m Black Crown Harbor Gate + Twin Dread Watchtowers + Shattered Warships!
+                PlaceCoronaKit("BlackCrownGate", "Puerta_Corona_Negra", cnSetGroup, WorldAt(22f, -385f), 0f, 1.45f, cnMats);
+                PlaceCoronaKit("DreadWatchtower", "Torre_Puerto_CN_O", cnSetGroup, WorldAt(-14f, -388f), 15f, 1.25f, cnMats);
+                PlaceCoronaKit("DreadWatchtower", "Torre_Puerto_CN_E", cnSetGroup, WorldAt(58f, -388f), -15f, 1.25f, cnMats);
+                PlaceCoronaKit("WarshipWreck", "Galeon_Destruido_CN_O", cnSetGroup, WorldAt(-105f, -430f, -0.5f), 38f, 1.75f, cnMats);
+                PlaceCoronaKit("WarshipWreck", "Galeon_Destruido_CN_E", cnSetGroup, WorldAt(148f, -420f, -0.5f), -42f, 1.65f, cnMats);
+
+                // Fortified Dread Garrison City Perimeter Walls & Spiked Corner Bastions around (24, -165)
+                for (int w = -7; w <= 7; w++)
+                {
+                    if (Mathf.Abs(w) <= 1) continue;
+                    PlaceCoronaKit("FortressWall", "Muralla_CN_Sur_" + w,   cnSetGroup, WorldAt(24f + w * 20f, -305f), 0f, 1.15f, cnMats);
+                    PlaceCoronaKit("FortressWall", "Muralla_CN_Norte_" + w, cnSetGroup, WorldAt(24f + w * 20f, -25f),  180f, 1.15f, cnMats);
+                }
+                for (int w = -6; w <= 6; w++)
+                {
+                    PlaceCoronaKit("FortressWall", "Muralla_CN_Oeste_" + w, cnSetGroup, WorldAt(-118f, -165f + w * 22f), 90f, 1.15f, cnMats);
+                    PlaceCoronaKit("FortressWall", "Muralla_CN_Este_" + w,  cnSetGroup, WorldAt(166f,  -165f + w * 22f), -90f, 1.15f, cnMats);
+                }
+                foreach (var c in new[] { (-118f, -305f), (166f, -305f), (-118f, -25f), (166f, -25f) })
+                {
+                    Vector3 bp = WorldAt(c.Item1, c.Item2);
+                    PlaceCoronaKit("SpikedBastion", "Bastion_CN", cnSetGroup, bp, 0f, 1.35f, cnMats);
+                    lightningTargets.Add(bp + Vector3.up * 32f);
+                }
+
+                // APOCALYPTIC DARK-LORD RUINS — NO NORMAL HOUSES!
+                // War-torn Gothic Cathedral Naves, Chained Floating Obsidian Monoliths, Bone Sacrificial Altars & Iron Gibbet Cages!
+                PlaceCoronaKit("ShatteredFortressKeep", "Bastion_Guerra_CN_O", cnSetGroup, WorldAt(-54f, -165f), 90f, 1.38f, cnMats);
+                PlaceCoronaKit("ShatteredFortressKeep", "Bastion_Guerra_CN_E", cnSetGroup, WorldAt(102f, -165f), -90f, 1.38f, cnMats);
+                PlaceCoronaKit("SacrificialAltar",      "Altar_Sacrificio_Central", cnSetGroup, WorldAt(24f, -165f), 0f, 1.45f, cnMats);
+
+                // 6 Shattered Gothic Cathedrals open to the black apocalyptic sky!
+                Vector2[] cathedralCoords = {
+                    new Vector2(-86f, -248f), new Vector2(130f, -248f),
+                    new Vector2(-86f, -84f),  new Vector2(130f, -84f),
+                    new Vector2(-68f, 38f),   new Vector2(96f, 38f)
+                };
+                for (int i = 0; i < cathedralCoords.Length; i++)
+                {
+                    float yaw = cathedralCoords[i].x < 24f ? 85f : -85f;
+                    PlaceCoronaKit("RuinedGothicCathedral", "Catedral_Ruina_CN_" + i, cnSetGroup, WorldAt(cathedralCoords[i].x, cathedralCoords[i].y), yaw, 1.28f, cnMats);
+                }
+
+                // 4 Chained Floating Obsidian Monoliths (also lightning rod targets!)
+                Vector2[] monolithCoords = {
+                    new Vector2(-42f, -252f), new Vector2(88f, -252f),
+                    new Vector2(-42f, -72f),  new Vector2(88f, -72f)
+                };
+                for (int i = 0; i < monolithCoords.Length; i++)
+                {
+                    Vector3 mp = WorldAt(monolithCoords[i].x, monolithCoords[i].y);
+                    PlaceCoronaKit("ChainedObsidianMonolith", "Monolito_Encadenado_" + i, cnSetGroup, mp, i * 45f, 1.35f, cnMats);
+                    lightningTargets.Add(mp + Vector3.up * 26f);
+                }
+
+                // 2 Outer Bone-Ribbed Sacrificial Altars + 8 Sinister Hanging Iron Torture Cages!
+                PlaceCoronaKit("SacrificialAltar", "Altar_Oeste_CN", cnSetGroup, WorldAt(-92f, -165f), 25f, 1.15f, cnMats);
+                PlaceCoronaKit("SacrificialAltar", "Altar_Este_CN",  cnSetGroup, WorldAt(136f, -165f), -25f, 1.15f, cnMats);
+                Vector2[] cageCoords = {
+                    new Vector2(-2f, -352f), new Vector2(46f, -352f),
+                    new Vector2(-12f, -268f), new Vector2(58f, -268f),
+                    new Vector2(-18f, -110f), new Vector2(64f, -110f),
+                    new Vector2(-24f, 65f),   new Vector2(42f, 65f)
+                };
+                for (int i = 0; i < cageCoords.Length; i++)
+                    PlaceCoronaKit("IronTortureCage", "Jaula_Hierro_CN_" + i, cnSetGroup, WorldAt(cageCoords[i].x, cageCoords[i].y), i * 37f, 1.25f, cnMats);
+
+                // Road of the Damned: Crimson Braziers + Skull Obelisks ascending to Darius Vhal!
+                for (int b = 0; b < 10; b++)
+                {
+                    float bz = -345f + b * 66f;
+                    float bxCenter = Mathf.Lerp(22f, -16f, Mathf.InverseLerp(-345f, 300f, bz));
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector3 bp = WorldAt(bxCenter + side * 18f, bz);
+                        PlaceCoronaKit(b % 2 == 0 ? "CrimsonBrazier" : "SkullObelisk", "Hito_Avenida_CN_" + b + "_" + side, cnSetGroup, bp, side < 0 ? 15f : -15f, b % 2 == 0 ? 1.38f : 1.20f, cnMats);
+                        if (b % 2 == 0)
+                        {
+                            var lgo = new GameObject("Luz_Brasero_CN_" + b + "_" + side);
+                            lgo.transform.SetParent(cnSetGroup, true);
+                            lgo.transform.position = bp + Vector3.up * 9.0f;
+                            var pl = lgo.AddComponent<Light>();
+                            pl.type = LightType.Point; pl.color = new Color(1.0f, 0.14f, 0.08f); pl.intensity = 22f; pl.range = 40f; pl.shadows = LightShadows.None;
+                        }
+                    }
+                }
+                PlaceCoronaKit("ObsidianBridgeArch", "Arco_Ascenso_Darius", cnSetGroup, WorldAt(4f, 115f), 10f, 1.85f, cnMats);
+
+                // COLOSSAL 96m FINAL BOSS CITADEL OF DARIUS VHAL + FLOATING BLACK CROWN + BOSS THRONE ALTAR!
+                Vector3 summitPos = WorldAt(-16f, 360f);
+                PlaceCoronaKit("ThroneCitadel_DariusVhal", "Ciudadela_Darius_Vhal", cnSetGroup, summitPos, 0f, 1.60f, cnMats);
+                PlaceCoronaKit("BossThroneAltar", "Trono_Darius_Vhal", cnSetGroup, summitPos + Vector3.back * 50f, 0f, 1.50f, cnMats);
+                var crownObj = PlaceCoronaKit("FloatingBlackCrown", "Corona_Negra_Flotante", cnSetGroup, summitPos + Vector3.up * 150f, 0f, 1.70f, cnMats, addCollider: false);
+                lightningTargets.Add(summitPos + Vector3.up * 150f);
+
+                var cnBeaconGo = new GameObject("Luz_Faro_CoronaNegra");
+                cnBeaconGo.transform.SetParent(cnSetGroup, true);
+                cnBeaconGo.transform.position = summitPos + Vector3.up * 76f;
+                var cnBeacon = cnBeaconGo.AddComponent<Light>();
+                cnBeacon.type = LightType.Point; cnBeacon.color = new Color(1.0f, 0.10f, 0.12f); cnBeacon.intensity = 38f; cnBeacon.range = 220f; cnBeacon.shadows = LightShadows.None;
+
+                var cnFlashGo = new GameObject("Luz_Relampago_CoronaNegra");
+                cnFlashGo.transform.SetParent(cnSetGroup, true);
+                cnFlashGo.transform.position = summitPos + Vector3.up * 130f;
+                var cnFlash = cnFlashGo.AddComponent<Light>();
+                cnFlash.type = LightType.Point; cnFlash.color = new Color(1.0f, 0.10f, 0.12f); cnFlash.intensity = 0f; cnFlash.range = 420f; cnFlash.shadows = LightShadows.None;
+
+                var cnBossPt = Group("Aparicion_Jefe_" + spec.bossLabel, cnSetGroup);
+                cnBossPt.transform.position = summitPos + Vector3.back * 44f;
+
+                // LOCALIZED PITCH-BLACK APOCALYPTIC STORM SKY DOME — ONLY OVER ISLA DE LA CORONA NEGRA!
+                var skyShader = Shader.Find("PirateLegends/CoronaBlackSky") ?? Shader.Find("Universal Render Pipeline/Unlit");
+                var skyMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_CN_BlackSky.mat");
+                if (!skyMat) { skyMat = new Material(skyShader); AssetDatabase.CreateAsset(skyMat, "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_CN_BlackSky.mat"); }
+                else if (skyMat.shader != skyShader) skyMat.shader = skyShader;
+                EditorUtility.SetDirty(skyMat);
+
+                Renderer skyDomeRenderer = null;
+                var skyDomeAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Models/CN_ApocalypticSkyDome.fbx");
+                if (skyDomeAsset)
+                {
+                    var domeGo = (GameObject)PrefabUtility.InstantiatePrefab(skyDomeAsset);
+                    domeGo.name = "Cielo_Apocaliptico_CoronaNegra";
+                    domeGo.transform.SetParent(cnSetGroup, true);
+                    domeGo.transform.SetPositionAndRotation(new Vector3(spec.center.x, -22f, spec.center.y), Quaternion.identity);
+                    domeGo.transform.localScale = Vector3.one;
+                    skyDomeRenderer = domeGo.GetComponentInChildren<Renderer>();
+                    if (skyDomeRenderer)
+                    {
+                        skyDomeRenderer.sharedMaterial = skyMat;
+                        skyDomeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        skyDomeRenderer.receiveShadows = false;
+                    }
+                }
+
+                // GIANT SWIRLING BLOOD-ECLIPSE SKY VORTEX HIGH ABOVE DARIUS VHAL!
+                var vortexShader = Shader.Find("PirateLegends/CoronaEclipseVortex") ?? Shader.Find("Universal Render Pipeline/Unlit");
+                var vortexMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_CN_EclipseVortex.mat");
+                if (!vortexMat) { vortexMat = new Material(vortexShader); AssetDatabase.CreateAsset(vortexMat, "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_CN_EclipseVortex.mat"); }
+                else if (vortexMat.shader != vortexShader) vortexMat.shader = vortexShader;
+                EditorUtility.SetDirty(vortexMat);
+
+                var vortexGo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                vortexGo.name = "Vortice_Eclipse_Sangre";
+                UnityEngine.Object.DestroyImmediate(vortexGo.GetComponent<Collider>());
+                vortexGo.transform.SetParent(cnSetGroup, true);
+                vortexGo.transform.position = summitPos + Vector3.up * 235f;
+                vortexGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                vortexGo.transform.localScale = new Vector3(480f, 480f, 1f);
+                var vmr = vortexGo.GetComponent<MeshRenderer>();
+                vmr.sharedMaterial = vortexMat;
+                vmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+                // Runtime Localized Black Sky, Sun Darkening, Ash/Embers, Blood Eclipse & Frequent Red Lightning Controller!
+                var cnEmberMat = CreateCnParticleMat("MAT_CN_AshEmber",    "T_CN_AshEmber.png",    new Color(1.0f, 0.16f, 0.08f, 0.96f), true);
+                var cnMistMat  = CreateCnParticleMat("MAT_CN_CrimsonMist", "T_CN_CrimsonMist.png", new Color(0.32f, 0.04f, 0.06f, 0.36f), false);
+                var cnCtrl = cnSetGroup.gameObject.AddComponent<CoronaNegraController>();
+                cnCtrl.Configure(new Vector3(spec.center.x, 0f, spec.center.y), 1350f, crownObj ? crownObj.transform : null, vortexGo.transform, skyDomeRenderer, cnFlash, cnBeacon, lightningTargets.ToArray(), cnEmberMat, cnMistMat);
+
+                // Apocalyptic Obsidian Spire Monoliths & Charred Deadwood Forest!
+                var cnNatGroup = Group(spec.natureRootName, natureRoot).transform;
+                for (int i = 0; i < 120; i++)
+                {
+                    float ang = R(0f, Mathf.PI * 2f), rad = R(.46f, 1.02f);
+                    float lx = Mathf.Cos(ang) * 700f * rad, lz = Mathf.Sin(ang) * 660f * rad;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(24f, -165f)) < 215f) continue;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(-16f, 360f)) < 110f) continue;
+                    if (Mathf.Abs(lx - 22f) < 42f && lz < -350f) continue;
+                    float y = GroundAt(lx, lz);
+                    if (y < -1.5f) continue;
+                    Vector3 sp = new Vector3(spec.center.x + lx, y - 1.2f, spec.center.y + lz);
+                    PlaceCoronaKit(i % 2 == 0 ? "ObsidianSpireRockA" : "ObsidianSpireRockB", "Aguja_Obsidiana_" + i, cnNatGroup, sp, R(0f, 360f), R(1.8f, 5.2f), cnMats);
+                    if (i < 12) lightningTargets.Add(sp + Vector3.up * 28f);
+                }
+                for (int i = 0; i < 95; i++)
+                {
+                    float lx = R(-580f, 580f), lz = R(-460f, 440f);
+                    float y = GroundAt(lx, lz);
+                    if (y < 5f || y > 110f) continue;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(24f, -165f)) < 205f) continue;
+                    if (Vector2.Distance(new Vector2(lx, lz), new Vector2(-16f, 360f)) < 105f) continue;
+                    PlaceCoronaKit("DeadTwistedTree", "Arbol_Calcinado_" + i, cnNatGroup, new Vector3(spec.center.x + lx, y - 0.3f, spec.center.y + lz), R(0f, 360f), R(1.1f, 2.2f), cnMats, addCollider: false);
+                }
+                continue;
+            }
 
             var dockGroup = Group(spec.dockRootName, harborRoot);
             dockGroup.transform.position = new Vector3(spec.center.x, 0f, spec.center.y);
@@ -2621,11 +3123,11 @@ public static class ArchipelagoPrototypeBuilder
             }
         }
 
-        // Expand the ocean mesh to cover a vast 12000x12000m open-sea archipelago (-6000..6000 X, -2000..10000 Z)
-        int oceanGrid = 260;
+        // Expand the ocean mesh to cover a MASSIVE 30000x30000m open-sea archipelago (-15000..15000 X, -4000..26000 Z)
+        int oceanGrid = 320;
         var oceanVerts = new Vector3[(oceanGrid + 1) * (oceanGrid + 1)];
         var oceanTris = new int[oceanGrid * oceanGrid * 6];
-        Vector4 bounds = new Vector4(-6000f, -2000f, 12000f, 12000f);
+        Vector4 bounds = new Vector4(-15000f, -4000f, 30000f, 30000f);
         for (int z = 0; z <= oceanGrid; z++)
         for (int x = 0; x <= oceanGrid; x++)
         {
@@ -2908,6 +3410,21 @@ public static class ArchipelagoPrototypeBuilder
                     cityPave = Mathf.Clamp01(Mathf.Max(Mathf.Max(megaPad, portPad), Mathf.Max(Mathf.Max(bossArena, spireTerrace), Mathf.Max(labTerrace, route))));
                     cityPave *= (1f - Smooth(24f, 40f, slope));
                 }
+                else if (spec.id == "Escarcha")
+                {
+                    float townP = 1f - Smooth(.72f, 1.08f, Mathf.Sqrt(Mathf.Pow((lx - 28f) / 182f, 2f) + Mathf.Pow((lz + 145f) / 142f, 2f)));
+                    float roadP = (1f - Smooth(6f, 14f, Mathf.Abs(lx - 22f))) * Smooth(-495f, -455f, lz) * (1f - Smooth(320f, 360f, lz));
+                    route = roadP;
+                    cityPave = Mathf.Clamp01(Mathf.Max(townP, roadP)) * (1f - Smooth(24f, 38f, slope));
+                }
+                else if (spec.id == "CoronaNegra")
+                {
+                    float fortP = 1f - Smooth(.72f, 1.08f, Mathf.Sqrt(Mathf.Pow((lx - 24f) / 205f, 2f) + Mathf.Pow((lz + 165f) / 155f, 2f)));
+                    float roadP = (1f - Smooth(7f, 15f, Mathf.Abs(lx - 22f))) * Smooth(-565f, -525f, lz) * (1f - Smooth(365f, 405f, lz));
+                    float arenaP = 1f - Smooth(46f, 74f, Vector2.Distance(p, new Vector2(-16f, 360f)));
+                    route = roadP;
+                    cityPave = Mathf.Clamp01(Mathf.Max(Mathf.Max(fortP, roadP), arenaP)) * (1f - Smooth(26f, 40f, slope));
+                }
                 else
                 {
                     route = Mathf.Max(1f - Smooth(1.4f, 3.0f, SegDist(p, harborPath)), (1f - Smooth(1.0f, 2.4f, SegDist(p, campPath))) * .85f);
@@ -2959,5 +3476,237 @@ public static class ArchipelagoPrototypeBuilder
         bossPoint.transform.position = new Vector3(center.x - 16f, Ground(-16f, 18f), center.y + 18f);
         var allyPoint = Group("Punto_Recluta_" + allyName, parent);
         allyPoint.transform.position = new Vector3(center.x + 22f, Ground(22f, -31f), center.y - 31f);
+    }
+
+    static Texture2D LoadEsTex(string file, bool normal = false)
+    {
+        string p = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Textures/" + file;
+        var ti = AssetImporter.GetAtPath(p) as TextureImporter;
+        if (ti && normal && ti.textureType != TextureImporterType.NormalMap)
+        {
+            ti.textureType = TextureImporterType.NormalMap;
+            ti.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+    }
+
+    static TerrainLayer CreateEsTerrainLayer(string name, string albedoFile, string normalFile, float tileSize, float smooth)
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials");
+        string p = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/" + name + ".terrainlayer";
+        var tl = AssetDatabase.LoadAssetAtPath<TerrainLayer>(p);
+        if (!tl) { tl = new TerrainLayer(); AssetDatabase.CreateAsset(tl, p); }
+        tl.diffuseTexture = LoadEsTex(albedoFile, false);
+        tl.normalMapTexture = LoadEsTex(normalFile, true);
+        tl.tileSize = new Vector2(tileSize, tileSize);
+        tl.smoothness = smooth;
+        EditorUtility.SetDirty(tl);
+        return tl;
+    }
+
+    static Dictionary<string, Material> EnsureEscarchaPbrMaterials()
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials");
+        var lit = Shader.Find("Universal Render Pipeline/Lit");
+        var map = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
+        Material BuildMat(string key, string alb, string nrm, Color col, float smooth, Color emission)
+        {
+            string p = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/MAT_" + key + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (!m) { m = new Material(lit); AssetDatabase.CreateAsset(m, p); }
+            else if (m.shader != lit) m.shader = lit;
+            var ta = string.IsNullOrEmpty(alb) ? null : LoadEsTex(alb, false);
+            var tn = string.IsNullOrEmpty(nrm) ? null : LoadEsTex(nrm, true);
+            if (ta) m.SetTexture("_BaseMap", ta);
+            if (tn) { m.SetTexture("_BumpMap", tn); m.EnableKeyword("_NORMALMAP"); }
+            m.SetColor("_BaseColor", col);
+            m.SetFloat("_Smoothness", smooth);
+            if (emission.maxColorComponent > 0.01f)
+            {
+                m.SetColor("_EmissionColor", emission);
+                m.EnableKeyword("_EMISSION");
+            }
+            EditorUtility.SetDirty(m);
+            map[key] = m;
+            return m;
+        }
+
+        BuildMat("ES_FrostMasonry", "T_ES_FrostMasonry_Albedo.png", "T_ES_FrostMasonry_Normal.png", Color.white, 0.34f, Color.black);
+        BuildMat("ES_NordicTimber", "T_ES_NordicTimber_Albedo.png", "T_ES_NordicTimber_Normal.png", Color.white, 0.25f, Color.black);
+        BuildMat("ES_SnowRoof",     "T_ES_SnowDrift_Albedo.png",    "T_ES_SnowDrift_Normal.png",    Color.white, 0.28f, Color.black);
+
+        // Realistic Fresnel Subsurface Glacial Ice Shader for icebergs, crystal spires & citadel!
+        var iceShader = Shader.Find("PirateLegends/EscarchaIce") ?? lit;
+        string icePath = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/MAT_ES_GlacialIce.mat";
+        var iceMatEs = AssetDatabase.LoadAssetAtPath<Material>(icePath);
+        if (!iceMatEs) { iceMatEs = new Material(iceShader); AssetDatabase.CreateAsset(iceMatEs, icePath); }
+        else if (iceMatEs.shader != iceShader) iceMatEs.shader = iceShader;
+        var iceTex = LoadEsTex("T_ES_GlacialIce_Albedo.png", false);
+        if (iceTex && iceMatEs.HasProperty("_BaseMap")) iceMatEs.SetTexture("_BaseMap", iceTex);
+        EditorUtility.SetDirty(iceMatEs);
+        map["ES_GlacialIce"] = iceMatEs;
+
+        BuildMat("ES_AuroraGlow",   "T_ES_AuroraCrystal.png",       null,                           new Color(.55f, .98f, 1f), 0.85f, new Color(.25f, .92f, 1f) * 3.0f);
+        BuildMat("ES_WarmWindow",   null,                           null,                           new Color(1f, .78f, .30f), 0.50f, new Color(1f, .68f, .18f) * 2.8f);
+        BuildMat("ES_FrostRock",    "T_ES_FrostRock_Albedo.png",    "T_ES_FrostRock_Normal.png",    Color.white, 0.22f, Color.black);
+        BuildMat("ES_PineFoliage",  null,                           null,                           new Color(.12f, .28f, .22f), 0.18f, Color.black);
+        return map;
+    }
+
+    static GameObject PlaceEscarchaKit(string id, string label, Transform parent, Vector3 pos, float yaw, float scale, Dictionary<string, Material> mats, bool addCollider = true)
+    {
+        string fbx = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Models/ES_" + id + ".fbx";
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+        if (!asset) return null;
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        go.name = label;
+        go.transform.SetParent(parent, true);
+        go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+        go.transform.localScale = Vector3.one * scale;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            var src = r.sharedMaterials;
+            var dst = new Material[src.Length];
+            for (int i = 0; i < src.Length; i++)
+            {
+                string key = src[i] ? src[i].name.Split(' ')[0] : "";
+                dst[i] = (mats != null && mats.TryGetValue(key, out var found)) ? found : src[i];
+            }
+            r.sharedMaterials = dst;
+            if (addCollider && !r.GetComponent<Collider>()) r.gameObject.AddComponent<MeshCollider>();
+        }
+        MarkStatic(go);
+        return go;
+    }
+
+    static Material CreateEsParticleMat(string matName, string texFile, Color tint, bool additive)
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials");
+        string p = "Assets/_PirateLegends/Art/Environment/EscarchaIsland/Materials/" + matName + ".mat";
+        var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Universal Render Pipeline/Unlit");
+        var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+        if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); }
+        else if (m.shader != sh) m.shader = sh;
+        var tex = LoadEsTex(texFile, false);
+        if (tex && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
+        if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+        if (m.HasProperty("_Blend"))   m.SetFloat("_Blend", additive ? 2f : 0f);
+        if (m.HasProperty("_ZWrite"))  m.SetFloat("_ZWrite", 0f);
+        m.renderQueue = 3000;
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static Texture2D LoadCnTex(string file, bool normal = false)
+    {
+        string p = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Textures/" + file;
+        var ti = AssetImporter.GetAtPath(p) as TextureImporter;
+        if (ti && normal && ti.textureType != TextureImporterType.NormalMap) { ti.textureType = TextureImporterType.NormalMap; ti.SaveAndReimport(); }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+    }
+
+    static TerrainLayer CreateCnTerrainLayer(string name, string albedoFile, string normalFile, float tileSize, float smooth)
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials");
+        string p = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/" + name + ".terrainlayer";
+        var tl = AssetDatabase.LoadAssetAtPath<TerrainLayer>(p);
+        if (!tl) { tl = new TerrainLayer(); AssetDatabase.CreateAsset(tl, p); }
+        tl.diffuseTexture = LoadCnTex(albedoFile, false);
+        tl.normalMapTexture = LoadCnTex(normalFile, true);
+        tl.tileSize = new Vector2(tileSize, tileSize);
+        tl.smoothness = smooth;
+        EditorUtility.SetDirty(tl);
+        return tl;
+    }
+
+    static Dictionary<string, Material> EnsureCoronaNegraPbrMaterials()
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials");
+        var lit = Shader.Find("Universal Render Pipeline/Lit");
+        var map = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
+        Material BuildMat(string key, string alb, string nrm, Color col, float smooth, float metal)
+        {
+            string p = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_" + key + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (!m) { m = new Material(lit); AssetDatabase.CreateAsset(m, p); }
+            else if (m.shader != lit) m.shader = lit;
+            var ta = string.IsNullOrEmpty(alb) ? null : LoadCnTex(alb, false);
+            var tn = string.IsNullOrEmpty(nrm) ? null : LoadCnTex(nrm, true);
+            if (ta) m.SetTexture("_BaseMap", ta);
+            if (tn) { m.SetTexture("_BumpMap", tn); m.EnableKeyword("_NORMALMAP"); }
+            m.SetColor("_BaseColor", col);
+            m.SetFloat("_Smoothness", smooth);
+            m.SetFloat("_Metallic", metal);
+            EditorUtility.SetDirty(m);
+            map[key] = m;
+            return m;
+        }
+
+        BuildMat("CN_CursedStone", "T_CN_CursedStone_Albedo.png", "T_CN_CursedStone_Normal.png", Color.white, 0.28f, 0.08f);
+        BuildMat("CN_BlackIron",   "T_CN_BlackIron_Albedo.png",   "T_CN_BlackIron_Normal.png",   Color.white, 0.56f, 0.74f);
+        BuildMat("CN_DarkBasalt",  "T_CN_DarkBasalt_Albedo.png",  "T_CN_DarkBasalt_Normal.png",  Color.white, 0.22f, 0.06f);
+        BuildMat("CN_CharredBone", "T_CN_CharredBone_Albedo.png", "T_CN_CharredBone_Normal.png", Color.white, 0.24f, 0.02f);
+        BuildMat("CN_GoldTrim",    null,                          null,                          new Color(.82f, .62f, .22f), 0.75f, 0.85f);
+
+        var glowShader = Shader.Find("PirateLegends/CoronaCrimsonEnergy") ?? lit;
+        string gp = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/MAT_CN_CrimsonGlow.mat";
+        var gm = AssetDatabase.LoadAssetAtPath<Material>(gp);
+        if (!gm) { gm = new Material(glowShader); AssetDatabase.CreateAsset(gm, gp); }
+        else if (gm.shader != glowShader) gm.shader = glowShader;
+        var coreTex = LoadCnTex("T_CN_CrimsonCore.png", false);
+        if (coreTex && gm.HasProperty("_BaseMap")) gm.SetTexture("_BaseMap", coreTex);
+        EditorUtility.SetDirty(gm);
+        map["CN_CrimsonGlow"] = gm;
+        return map;
+    }
+
+    static GameObject PlaceCoronaKit(string id, string label, Transform parent, Vector3 pos, float yaw, float scale, Dictionary<string, Material> mats, bool addCollider = true)
+    {
+        string fbx = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Models/CN_" + id + ".fbx";
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+        if (!asset) return null;
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        go.name = label;
+        go.transform.SetParent(parent, true);
+        go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+        go.transform.localScale = Vector3.one * scale;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            var src = r.sharedMaterials;
+            var dst = new Material[src.Length];
+            for (int i = 0; i < src.Length; i++)
+            {
+                string key = src[i] ? src[i].name.Split(' ')[0] : "";
+                dst[i] = (mats != null && mats.TryGetValue(key, out var found)) ? found : src[i];
+            }
+            r.sharedMaterials = dst;
+            if (addCollider && !r.GetComponent<Collider>()) r.gameObject.AddComponent<MeshCollider>();
+        }
+        MarkStatic(go);
+        return go;
+    }
+
+    static Material CreateCnParticleMat(string matName, string texFile, Color tint, bool additive)
+    {
+        Folder("Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials");
+        string p = "Assets/_PirateLegends/Art/Environment/CoronaNegraIsland/Materials/" + matName + ".mat";
+        var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Universal Render Pipeline/Unlit");
+        var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+        if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, p); }
+        else if (m.shader != sh) m.shader = sh;
+        var tex = LoadCnTex(texFile, false);
+        if (tex && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", tint);
+        if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+        if (m.HasProperty("_Blend"))   m.SetFloat("_Blend", additive ? 2f : 0f);
+        if (m.HasProperty("_ZWrite"))  m.SetFloat("_ZWrite", 0f);
+        m.renderQueue = 3000;
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        EditorUtility.SetDirty(m);
+        return m;
     }
 }

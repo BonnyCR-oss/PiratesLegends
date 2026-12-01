@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6959211930952344932}
   - component: {fileID: 2853977185507519453}
   - component: {fileID: 2587909628711192395}
+  - component: {fileID: 5243551684961739041}
   m_Layer: 0
   m_Name: PF_ForjafuegoShen
   m_TagString: Untagged
@@ -82,6 +83,29 @@ MonoBehaviour:
   smokeMat: {fileID: 2100000, guid: f1dd8ba9ace3e60b6b60281ccc8f666a, type: 2}
   primaryColor: {r: 1, g: 0.44, b: 0.06, a: 1}
   secondaryColor: {r: 1, g: 0.86, b: 0.28, a: 1}
+--- !u!114 &5243551684961739041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5006591027277595500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42651edc221ee4873b4c9c976af0d57a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Enemies.ForjafuegoEnemyCombat
+  kind: 1
+  displayName: "Guardi\xE1n Infernal"
+  maxHealth: 260
+  moveSpeed: 4.1
+  aggroRange: 24
+  attackRange: 2.65
+  leashRange: 55
+  attackDamage: 20
+  attackCooldown: 1.75
+  respawnSeconds: 16
+  healthBarHeight: 2.45
 --- !u!1001 &7467444243863503778
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6240648179633980922}
   - component: {fileID: 6618850425176444265}
   - component: {fileID: 2089868352899170049}
+  - component: {fileID: 5437240284898059309}
   m_Layer: 0
   m_Name: PF_Player_Fire
   m_TagString: Player
@@ -113,7 +114,7 @@ MonoBehaviour:
   crossSlashPrefab: {fileID: 919132149155446097, guid: fae31c1e5e1bf4d9aa8ac8d6c08b29bb, type: 3}
   emberWavePrefab: {fileID: 919132149155446097, guid: 79dde43528e8e63bdbdababbc9037d59, type: 3}
   piratePistolPrefab: {fileID: 919132149155446097, guid: edc3f0065b7110fc3a44531f0ae1a894, type: 3}
-  elementalBulletPrefab: {fileID: 919132149155446097, guid: 7744991ece6e69816b0fd8156237e9b4, type: 3}
+  elementalBulletPrefab: {fileID: 919132149155446097, guid: c081661eb14ee2cbd9061626cb44960d, type: 3}
   fireSlashMaterial: {fileID: 2100000, guid: 67eef7a0c706d98198ab5dec5940af6b, type: 2}
   fireSparkMaterial: {fileID: 2100000, guid: e0d79d749c2a00dc08a2b216612f5c71, type: 2}
   bladeFlameMaterial: {fileID: 2100000, guid: db5615d90f1c42b7198da0a49a0455ed, type: 2}
@@ -125,6 +126,23 @@ MonoBehaviour:
   hit2Duration: 0.34
   hit3Duration: 0.5
   lungeDistance: 1.45
+--- !u!114 &5437240284898059309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602705733164976094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1d3ac065d7828f6a883b58581c24371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.PlayerHealth
+  maxHealth: 180
+  invulnerabilitySeconds: 0.35
+  regenDelaySeconds: 5.5
+  regenPerSecond: 8
+  respawnDelaySeconds: 2.6
 --- !u!1 &8362200440868638572
 GameObject:
   m_ObjectHideFlags: 0
@@ -334,6 +352,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.FireAbility
   flameMaterial: {fileID: 2100000, guid: c395cb751d7dcb6f69ad53d6c2d78cfc, type: 2}
+  sparkMaterial: {fileID: 0}
+  smokeMaterial: {fileID: 0}
+  slashMaterial: {fileID: 0}
+  sheathMaterial: {fileID: 0}
+  shockwaveMesh: {fileID: 0}
+  cooldownSeconds: 6.5
+  aoeRadius: 6.8
+  blastDamage: 78
+  burnZoneDuration: 3.2
+  burnTickInterval: 0.9
+  burnTickDamage: 18
+  impactNormalizedTime: 0.36
 --- !u!114 &2818348500916889989
 MonoBehaviour:
   m_ObjectHideFlags: 0

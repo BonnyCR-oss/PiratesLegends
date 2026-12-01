@@ -53,8 +53,8 @@ namespace PirateLegends.UI
             new IslandDestination { displayName = "Isla del Náufrago", terrainName = "Isla_Alba",        dockPointName = "Punto de embarque en el muelle", localOffset = new Vector2(0f, 0f),      yaw = 0f, accent = new Color(.38f, .78f, .52f) },
             new IslandDestination { displayName = "Isla Forjafuego",   terrainName = "Isla_Forjafuego",  dockPointName = "Punto_embarque_Forjafuego",      localOffset = new Vector2(22f, -330f),  yaw = 0f, accent = new Color(1f, .44f, .12f) },
             new IslandDestination { displayName = "Isla Tormentaria",  terrainName = "Isla_Tormentaria", dockPointName = "Punto_embarque_Tormentaria",     localOffset = new Vector2(22f, -445f),  yaw = 0f, accent = new Color(.36f, .70f, .96f) },
-            new IslandDestination { displayName = "Isla Escarcha",     terrainName = "Isla_Escarcha",    dockPointName = "Punto_embarque_Escarcha",        localOffset = new Vector2(8f, -62f),    yaw = 0f, accent = new Color(.68f, .90f, 1f) },
-            new IslandDestination { displayName = "Corona Negra",      terrainName = "Isla_CoronaNegra", dockPointName = "Punto_embarque_CoronaNegra",     localOffset = new Vector2(8f, -62f),    yaw = 0f, accent = new Color(.84f, .24f, .28f) },
+            new IslandDestination { displayName = "Isla Escarcha",     terrainName = "Isla_Escarcha",    dockPointName = "Punto_embarque_Escarcha",        localOffset = new Vector2(22f, -445f),  yaw = 0f, accent = new Color(.68f, .90f, 1f) },
+            new IslandDestination { displayName = "Corona Negra",      terrainName = "Isla_CoronaNegra", dockPointName = "Punto_embarque_CoronaNegra",     localOffset = new Vector2(22f, -520f),  yaw = 0f, accent = new Color(.84f, .24f, .28f) },
         };
         private int selectedIslandIndex;
         private GameObject current;
@@ -178,7 +178,7 @@ namespace PirateLegends.UI
                 }
                 var effects = new List<Behaviour>();
                 foreach (var behaviour in current.GetComponentsInChildren<MonoBehaviour>())
-                    if (behaviour.enabled && (behaviour is FireAbility || behaviour is FireBasicAttack || behaviour is FireMotionVfx || behaviour is WindAbilities || behaviour is FrostboundAbilities || behaviour is FrostboundVfx)) effects.Add(behaviour);
+                    if (behaviour.enabled && (behaviour is FireAbility || behaviour is FireBasicAttack || behaviour is ElementalBasicAttack || behaviour is LightningAbilities || behaviour is FireMotionVfx || behaviour is WindAbilities || behaviour is FrostboundAbilities || behaviour is FrostboundVfx)) effects.Add(behaviour);
                 gameplayEffects = effects.ToArray();
             }
             var animator = current.GetComponentInChildren<Animator>();
@@ -222,7 +222,13 @@ namespace PirateLegends.UI
                 if (islandShip) islandShip.BindPlayer(fireMotor);
                 islandGuide = current.GetComponent<IslandPrototypeGuide>();
                 if (!islandGuide) islandGuide = current.AddComponent<IslandPrototypeGuide>();
-                string abilityKeys = current.GetComponent<FrostboundAbilities>() ? "1/2/3 · Hielo" : current.GetComponent<WindAbilities>() ? "1/2 · Aire" : "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1 · Fuego";
+                string abilityKeys = current.GetComponent<FrostboundAbilities>()
+                    ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Hielo"
+                    : current.GetComponent<WindAbilities>()
+                        ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Viento"
+                        : current.GetComponent<ElementalBasicAttack>()
+                            ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Rayo"
+                            : "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Fuego";
                 islandGuide.Configure(position,islandTerrain,islandShip,islandWeather,abilityKeys);
                 islandGuide.enabled = false;
                 var frost = current.GetComponent<FrostboundAbilities>();
@@ -303,7 +309,13 @@ namespace PirateLegends.UI
                 current.transform.rotation = destRot;
                 if (islandGuide)
                 {
-                    string abilityKeys = current.GetComponent<FrostboundAbilities>() ? "1/2/3 · Hielo" : current.GetComponent<WindAbilities>() ? "1/2 · Aire" : "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1 · Fuego";
+                    string abilityKeys = current.GetComponent<FrostboundAbilities>()
+                    ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Hielo"
+                    : current.GetComponent<WindAbilities>()
+                        ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Viento"
+                        : current.GetComponent<ElementalBasicAttack>()
+                            ? "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Rayo"
+                            : "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Fuego";
                     islandGuide.Configure(destPos, destTerrain, islandShip, islandWeather, abilityKeys);
                 }
                 if (islandShip && dockPoint && !islandShip.IsSteering)

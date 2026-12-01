@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1608003917016719107}
   - component: {fileID: 7480381660819095540}
   - component: {fileID: 6908410810832032402}
+  - component: {fileID: 1312868889250035313}
   m_Layer: 0
   m_Name: PF_ForjafuegoMinion
   m_TagString: Untagged
@@ -82,6 +83,29 @@ MonoBehaviour:
   smokeMat: {fileID: 2100000, guid: f1dd8ba9ace3e60b6b60281ccc8f666a, type: 2}
   primaryColor: {r: 0.98, g: 0.14, b: 0.36, a: 1}
   secondaryColor: {r: 1, g: 0.62, b: 0.18, a: 1}
+--- !u!114 &1312868889250035313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6582141828306796215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42651edc221ee4873b4c9c976af0d57a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Enemies.ForjafuegoEnemyCombat
+  kind: 3
+  displayName: "Ac\xF3lito del Caos"
+  maxHealth: 135
+  moveSpeed: 3.5
+  aggroRange: 24
+  attackRange: 12
+  leashRange: 55
+  attackDamage: 14
+  attackCooldown: 2.15
+  respawnSeconds: 16
+  healthBarHeight: 2.15
 --- !u!1001 &9110542457524540064
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using PirateLegends.Player;
 using PirateLegends.CameraSystem;
+using PirateLegends.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -59,6 +61,8 @@ namespace PirateLegends.Frostbound
             vfx = GetComponent<FrostboundVfx>();
             if (!vfx) vfx = gameObject.AddComponent<FrostboundVfx>();
             vfx.Configure(this, leftHand, rightHand);
+            if (!GetComponent<FrostboundAnkleStabilizer>())
+                gameObject.AddComponent<FrostboundAnkleStabilizer>();
         }
         void Start()
         {
@@ -141,6 +145,7 @@ namespace PirateLegends.Frostbound
         IEnumerator Slam(Vector3 target)
         {
             status="Impacto glacial · objetivo fijado";
+            ElementalVfxFactory.SpawnAbilityCastBurst(transform.position, PirateElement.Ice, 1.35f);
             yield return new WaitForSeconds(13f/30);
             vfx.Begin(1, target);
             yield return new WaitForSeconds(44f/30);
@@ -151,6 +156,7 @@ namespace PirateLegends.Frostbound
         IEnumerator Lances(Vector3 target)
         {
             status="Lanzas de escarcha · dirección fijada";
+            ElementalVfxFactory.SpawnAbilityCastBurst(transform.position, PirateElement.Ice, 1.25f);
             yield return new WaitForSeconds(33f/30);
             vfx.Begin(2, target);
             yield return new WaitForSeconds(34f/30);
@@ -163,58 +169,132 @@ namespace PirateLegends.Frostbound
             }
             yield return new WaitForSeconds(Mathf.Max(.1f,clip2Length-75f/30)); Finish();
         }
+        private ThirdPersonOrbitCamera orbitCam;
+        private GameObject bowAuraObj;
+        private Light bowAuraLight;
+        private float bowChargeTime;
+
         IEnumerator Bow()
         {
             status="Arco de hielo · mantén 3 para tensar; suelta para disparar";
-            yield return new WaitForSeconds(5f/30);
+            bowChargeTime = 0f;
+            if (!orbitCam && aimCamera) orbitCam = aimCamera.GetComponent<ThirdPersonOrbitCamera>();
+            if (orbitCam) orbitCam.SetAiming(true);
+            SpawnBowArcherAura();
+
+            // Smoothly turn character toward camera from frame 1 so the bow NEVER flips backwards!
+            float age = 0f;
+            while (age < 5f / 30f) { age += Time.deltaTime; TrackCameraYaw(720f); yield return null; }
+
             vfx.Begin(3, aimPoint);
             bow=Instantiate(bowPrefab); bow.name="IceBow_Equipped";
             var lineObject=new GameObject("Dynamic_BowString"); lineObject.transform.SetParent(bow.transform,false);
             stringLine=lineObject.AddComponent<LineRenderer>(); stringLine.sharedMaterial=vfx.EnergyMaterial?vfx.EnergyMaterial:glowMaterial;
-            stringLine.positionCount=3; stringLine.widthMultiplier=.015f; stringLine.useWorldSpace=true;
+            stringLine.positionCount=3; stringLine.widthMultiplier=.024f; stringLine.useWorldSpace=true;
             stringLine.enabled=false; bowScale=.01f;
-            float age=5f/30;
+
             while(age<79f/30)
             {
-                age+=Time.deltaTime; bowScale=Mathf.SmoothStep(.01f,1,Mathf.InverseLerp(12f/30,34f/30,age));
+                age+=Time.deltaTime; bowChargeTime+=Time.deltaTime;
+                TrackCameraYaw(720f);
+                bowScale=Mathf.SmoothStep(.01f, 1.12f, Mathf.InverseLerp(10f/30, 34f/30, age));
                 if(stringLine) stringLine.enabled=age>=34f/30;
-                if(Random.value<Time.deltaTime*18 && age<36f/30) Shard(leftHand.position+Random.onUnitSphere*.25f,.18f);
+                if(Random.value<Time.deltaTime*24 && age<42f/30) Shard(leftHand.position+Random.onUnitSphere*.28f,.22f);
                 yield return null;
             }
             aimingBow=true; animator.Play("Ability3",0,(79f/30)/clip3Length); animator.speed=0;
             nockedArrow=Instantiate(arrowPrefab); nockedArrow.name="IceArrow_Nocked";
             vfx.Nock(nockedArrow);
-            while(!releaseRequested) { Face(aimPoint); yield return null; }
+            while(!releaseRequested)
+            {
+                bowChargeTime += Time.deltaTime;
+                TrackCameraYaw(840f);
+                yield return null;
+            }
             aimingBow=false;
             Vector3 chosen=aimPoint;
             animator.speed=1; animator.Play("Ability3",0,(114f/30)/clip3Length);
             yield return new WaitForSeconds(3f/30);
-            Vector3 origin=rightHand?rightHand.position:transform.position+Vector3.up*1.4f;
+
+            Vector3 origin = bow ? bow.transform.position + GetBowAimDirection() * 0.45f : (rightHand ? rightHand.position : transform.position + Vector3.up * 1.4f);
+            Vector3 shotDir = GetBowAimDirection();
             if(nockedArrow) Destroy(nockedArrow);
-            Launch(arrowPrefab,origin,chosen,arrowSpeed,arrowDamage,arrowRadius,true);
-            status="Flecha liberada · impacto por colisión";
-            yield return new WaitForSeconds(28f/30);
+
+            // IMPOSING GLACIAL SONIC-BOOM RELEASE VFX + CAMERA KICK!
+            if (orbitCam) orbitCam.AddImpulse(0.12f, 0.25f);
+            ElementalVfxFactory.SpawnAbilityCastBurst(origin, PirateElement.Ice, 1.45f);
+            ElementalVfxFactory.SpawnMuzzleFlash(origin, shotDir, PirateElement.Ice, glowMaterial, glowMaterial, null);
+            ElementalVfxFactory.SpawnSlashPowerAccent(origin, shotDir, transform.right, PirateElement.Ice, 2, glowMaterial, glowMaterial, null);
+
+            Launch(arrowPrefab, origin, origin + shotDir * 60f, arrowSpeed * 1.15f, arrowDamage, arrowRadius, true);
+            status="Flecha liberada · impacto glacial";
+            yield return new WaitForSeconds(24f/30);
             if(stringLine) stringLine.enabled=false;
-            // Dissolution continues beyond the skeletal clip, independently of the Animator.
+            if (orbitCam) orbitCam.SetAiming(false);
+            DestroyBowArcherAura();
             var dissolving=bow; bow=null; stringLine=null;
             if(dissolving) StartCoroutine(Dissolve(dissolving));
             yield return new WaitForSeconds(.18f); Finish();
         }
+
+        private void TrackCameraYaw(float degPerSec)
+        {
+            Vector3 fwd = aimCamera ? aimCamera.transform.forward : transform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(fwd.normalized), degPerSec * Time.deltaTime);
+        }
+
+        private Vector3 GetBowAimDirection()
+        {
+            Vector3 camFwd = aimCamera ? aimCamera.transform.forward : transform.forward;
+            Vector3 charFwd = transform.forward;
+            // Clamp vertical pitch cleanly so bow never twists vertically through the shoulder
+            Vector3 flat = new Vector3(camFwd.x, 0f, camFwd.z);
+            if (flat.sqrMagnitude < 0.001f) flat = charFwd;
+            flat.Normalize();
+            // Always stay aligned with character's forward hemisphere!
+            if (Vector3.Dot(flat, charFwd) < 0.25f) flat = charFwd;
+            float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(camFwd.y, -0.95f, 0.95f)) * Mathf.Rad2Deg, -34f, 40f);
+            Vector3 right = Vector3.Cross(Vector3.up, flat).normalized;
+            return (Quaternion.AngleAxis(-pitch, right) * flat).normalized;
+        }
+
+        private void SpawnBowArcherAura()
+        {
+            DestroyBowArcherAura();
+            bowAuraObj = ElementalVfxFactory.CreateRoyalIceBowAura(transform, glowMaterial, out bowAuraLight);
+        }
+
+        private void DestroyBowArcherAura()
+        {
+            if (bowAuraObj) Destroy(bowAuraObj);
+            bowAuraObj = null;
+            bowAuraLight = null;
+        }
+
         public void ReleaseBow() { if(busy) releaseRequested=true; }
         void LateUpdate()
         {
+            if (bowAuraLight)
+                bowAuraLight.intensity = 11f + Mathf.Clamp01(bowChargeTime * 0.8f) * 9f + Mathf.Sin(Time.time * 18f) * 2.2f;
+
             if(!bow || !leftHand) return;
-            Vector3 direction=(aimPoint-leftHand.position).normalized;
-            if(direction.sqrMagnitude<.01f) direction=transform.forward;
-            bow.transform.SetPositionAndRotation(leftHand.position,Quaternion.LookRotation(direction,Vector3.up));
-            bow.transform.localScale=Vector3.one*bowScale;
+            Vector3 direction = GetBowAimDirection();
+            // Position bow cleanly in left hand, always locked forward in the character/camera direction!
+            bow.transform.SetPositionAndRotation(leftHand.position, Quaternion.LookRotation(direction, Vector3.up));
+            bow.transform.localScale = Vector3.one * bowScale;
             if(stringLine)
             {
-                Vector3 top=bow.transform.TransformPoint(new Vector3(0,.72f,-.05f));
-                Vector3 bottom=bow.transform.TransformPoint(new Vector3(0,-.72f,-.05f));
-                Vector3 center=aimingBow && rightHand?rightHand.position:leftHand.position-direction*.17f;
-                stringLine.SetPosition(0,top); stringLine.SetPosition(1,center); stringLine.SetPosition(2,bottom);
-                if(nockedArrow) nockedArrow.transform.SetPositionAndRotation(center,Quaternion.LookRotation(direction));
+                Vector3 top    = bow.transform.TransformPoint(new Vector3(0,  0.90f, -0.06f));
+                Vector3 bottom = bow.transform.TransformPoint(new Vector3(0, -0.90f, -0.06f));
+                Vector3 center = aimingBow && rightHand ? rightHand.position : bow.transform.TransformPoint(new Vector3(0f, 0f, -0.24f));
+                stringLine.SetPosition(0, top); stringLine.SetPosition(1, center); stringLine.SetPosition(2, bottom);
+                if(nockedArrow)
+                {
+                    nockedArrow.transform.SetPositionAndRotation(center, Quaternion.LookRotation(direction, Vector3.up));
+                    nockedArrow.transform.localScale = Vector3.one * (1.0f + Mathf.Clamp01(bowChargeTime * 0.5f) * 0.22f);
+                }
             }
         }
         IEnumerator Dissolve(GameObject visual)
@@ -240,13 +320,27 @@ namespace PirateLegends.Frostbound
             var projectile=go.AddComponent<FrostboundProjectile>(); projectile.owner=this; projectile.direction=direction;
             projectile.speed=speed; projectile.damage=damage; projectile.blastRadius=radius; projectile.arrow=arrow; projectile.collisionMask=collisionMask;
             vfx.Projectile(go,arrow);
+            if (arrow) ElementalVfxFactory.AttachBulletVfx(go, PirateElement.Ice, glowMaterial, glowMaterial, null);
         }
         public void Impact(Vector3 point,float radius,float damage,bool arrow,bool slam=false)
         {
             Impacts++; LastImpact=point;
             int hits=FrostboundHealth.Area(point,radius,damage,transform,team,friendlyFire,collisionMask);
+            // Also deal real IDamageable AoE damage to Isla Forjafuego enemies + GOD-TIER Ice Crystal explosion!
+            var cols = Physics.OverlapSphere(point + Vector3.up * 0.8f, Mathf.Max(1.8f, radius), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var seen = new HashSet<IDamageable>();
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i].transform.IsChildOf(transform)) continue;
+                var d = cols[i].GetComponentInParent<IDamageable>();
+                if (d == null || !d.IsAlive || !seen.Add(d)) continue;
+                Vector3 dir = cols[i].bounds.center - point; dir.y = 0f;
+                d.TakeDamage(damage, cols[i].bounds.center, dir.sqrMagnitude > 0.01f ? dir.normalized : transform.forward, gameObject, slam || arrow);
+                hits++;
+            }
             DamagedTargets+=hits; status=$"Impacto · {hits} objetivo(s) · daño {damage:0}";
             vfx.Impact(point,radius,slam?1:arrow?3:2);
+            ElementalVfxFactory.SpawnImpactExplosion(point, PirateElement.Ice, glowMaterial, glowMaterial, null, isHeavy: slam || arrow);
         }
         void Shard(Vector3 position,float size)
         {
@@ -259,6 +353,8 @@ namespace PirateLegends.Frostbound
         void CancelCast()
         {
             StopAllCoroutines(); if(bow) Destroy(bow); if(nockedArrow) Destroy(nockedArrow); if(dissolvingBow) Destroy(dissolvingBow);
+            DestroyBowArcherAura();
+            if (orbitCam) orbitCam.SetAiming(false);
             if(vfx) vfx.StopCharge();
             bow=null; stringLine=null; cast=null; busy=false; aimingBow=false;
             if(motor) motor.MovementLocked=false;
@@ -268,7 +364,55 @@ namespace PirateLegends.Frostbound
         void OnDestroy() { if(marker) Destroy(marker.gameObject); }
         void OnGUI()
         {
-            if (!showTestHud || !input || !input.enabled) return;
+            if (!input || !input.enabled) return;
+            if (!showTestHud)
+            {
+                if (Cursor.lockState != CursorLockMode.Locked) return;
+                // Clean 3-slot Ice Ability HUD Bar matching Fire, Wind & Lightning
+                string[] names = { "[1] GLACIAR", "[2] LANZAS", "[3] ARCO" };
+                float[] maxes  = { 4.5f, 3.5f, 5.0f };
+                float slotW = 94f, slotH = 42f, gap = 8f;
+                float sx0 = (Screen.width * 0.5f) + 180f;
+                float sy  = Screen.height - 70f;
+                var ts = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                ts.normal.textColor = new Color(0.90f, 0.98f, 1f);
+                var rs = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                rs.normal.textColor = new Color(0.45f, 1f, 0.72f);
+                var cs = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                cs.normal.textColor = Color.white;
+                for (int i = 0; i < 3; i++)
+                {
+                    float rem = Mathf.Max(0f, ready[i] - Time.time);
+                    float sx = sx0 + i * (slotW + gap);
+                    bool isReady = rem <= 0.01f;
+                    GUI.color = isReady ? new Color(0.24f, 0.80f, 1.0f, 0.95f) : new Color(0.30f, 0.34f, 0.38f, 0.85f);
+                    GUI.DrawTexture(new Rect(sx - 2f, sy - 2f, slotW + 4f, slotH + 4f), Texture2D.whiteTexture);
+                    GUI.color = isReady ? new Color(0.05f, 0.16f, 0.28f, 0.92f) : new Color(0.08f, 0.09f, 0.12f, 0.90f);
+                    GUI.DrawTexture(new Rect(sx, sy, slotW, slotH), Texture2D.whiteTexture);
+                    if (!isReady)
+                    {
+                        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                        GUI.DrawTexture(new Rect(sx, sy, slotW, slotH * Mathf.Clamp01(rem / maxes[i])), Texture2D.whiteTexture);
+                    }
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(sx, sy + 2f, slotW, 17f), names[i], ts);
+                    if (isReady) GUI.Label(new Rect(sx, sy + 20f, slotW, 17f), "LISTO", rs);
+                    else         GUI.Label(new Rect(sx, sy + 18f, slotW, 20f), $"{rem:F1}s", cs);
+                }
+                if (bow != null)
+                {
+                    float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
+                    GUI.color = new Color(0.75f, 0.96f, 1f, 0.96f);
+                    GUI.DrawTexture(new Rect(cx - 14f, cy - 1f, 9f, 2f), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(cx + 5f,  cy - 1f, 9f, 2f), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(cx - 1f,  cy - 14f, 2f, 9f), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(cx - 1f,  cy + 5f,  2f, 9f), Texture2D.whiteTexture);
+                    GUI.color = new Color(0.20f, 0.85f, 1f, 1f);
+                    GUI.DrawTexture(new Rect(cx - 2f, cy - 2f, 4f, 4f), Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                }
+                return;
+            }
             GUI.color=new Color(.025f,.05f,.09f,.94f); GUI.DrawTexture(new Rect(16,16,650,137),Texture2D.whiteTexture);
             GUI.color=Color.white;
             GUI.Label(new Rect(30,24,630,25),"FROSTBOUND  /  CAMPO DE PRUEBA");

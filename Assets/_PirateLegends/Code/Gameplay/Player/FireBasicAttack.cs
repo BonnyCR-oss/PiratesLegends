@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using PirateLegends.CameraSystem;
+using PirateLegends.Combat;
 
 namespace PirateLegends.Player
 {
@@ -96,10 +97,16 @@ namespace PirateLegends.Player
             public Vector3 velocity;
             public float life;
             public float maxLife;
+            public HashSet<IDamageable> hitTargets;
         }
 
         public bool IsBasicAttacking => attackTimer > 0f;
         public bool IsBlocking => isBlocking;
+        public Material FireSlashMaterial => fireSlashMaterial;
+        public Material FireSparkMaterial => fireSparkMaterial;
+        public Material BladeFlameMaterial => bladeFlameMaterial;
+        public Material BladeSheathMaterial => bladeSheathMaterial;
+        public Material BladeSmokeMaterial => bladeSmokeMaterial;
 
         private void Awake()
         {
@@ -109,6 +116,7 @@ namespace PirateLegends.Player
 
             EquipDualSabers();
             CreateSwingFeedback();
+            ElementalVfxFactory.AttachCharacterElementalAura(transform, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
         }
 
         private void EquipDualSabers()
@@ -570,18 +578,11 @@ namespace PirateLegends.Player
                 if (toHit.sqrMagnitude > 1.5f) shotDir = toHit.normalized;
             }
 
-            // Muzzle flash burst
-            if (burstSparks)
-            {
-                burstSparks.transform.position = spawnPos;
-                burstSparks.transform.rotation = Quaternion.LookRotation(shotDir);
-                burstSparks.Emit(24);
-                burstSparks.transform.localPosition = new Vector3(0f, 1.25f, 0.9f);
-                burstSparks.transform.localRotation = Quaternion.identity;
-            }
+            // Blazing Fire Muzzle Flash + Smoke + Sparks
+            ElementalVfxFactory.SpawnMuzzleFlash(spawnPos, shotDir, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
             swingLightIntensity = 14f;
 
-            // Create Fire Bullet projectile
+            // Create Fire Bullet projectile with layered flames, embers & volcanic smoke!
             GameObject bgo = elementalBulletPrefab
                 ? Instantiate(elementalBulletPrefab, spawnPos, Quaternion.LookRotation(shotDir))
                 : GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -598,6 +599,7 @@ namespace PirateLegends.Player
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
+            ElementalVfxFactory.AttachBulletVfx(bgo, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
             // Fiery comet trail + glowing light on bullet!
             var tr = bgo.AddComponent<TrailRenderer>();
             tr.time = 0.22f;
@@ -624,35 +626,15 @@ namespace PirateLegends.Player
             activeBullets.Add(new ActiveBullet
             {
                 go = bgo,
-                velocity = shotDir * 44f,
+                velocity = shotDir * 36f,
                 life = 0f,
-                maxLife = 2.4f
+                maxLife = 2.6f
             });
         }
 
-        private void SpawnFireImpactBurst(Vector3 point)
+        private void SpawnFireImpactBurst(Vector3 point, bool isHeavy = false)
         {
-            var go = new GameObject("FireBulletImpact");
-            go.transform.position = point;
-            var ps = go.AddComponent<ParticleSystem>();
-            var main = ps.main;
-            main.loop = false;
-            main.playOnAwake = true;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.52f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(2.5f, 8.5f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.38f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.92f, 0.45f), new Color(1f, 0.28f, 0.02f));
-            var em = ps.emission;
-            em.rateOverTime = 0f;
-            em.SetBursts(new[] { new ParticleSystem.Burst(0f, 28) });
-            var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.25f;
-            var ren = go.GetComponent<ParticleSystemRenderer>();
-            if (bladeFlameMaterial) ren.sharedMaterial = bladeFlameMaterial;
-            else if (fireSparkMaterial) ren.sharedMaterial = fireSparkMaterial;
-            ren.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Destroy(go, 0.75f);
+            ElementalVfxFactory.SpawnImpactExplosion(point, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial, isHeavy);
         }
 
         private void TriggerNextComboHit()
@@ -691,25 +673,57 @@ namespace PirateLegends.Player
         {
             if (orbitCam) orbitCam.AddImpulse(step == 3 ? 0.06f : 0.03f, step == 3 ? 0.16f : 0.10f);
             Vector3 chestPos = transform.position + Vector3.up * 1.25f + transform.forward * 0.40f;
+            ElementalVfxFactory.SpawnSlashPowerAccent(chestPos, transform.forward, transform.right, PirateElement.Fire, step, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
             if (step == 1)
             {
-                SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(14f, transform.eulerAngles.y, -26f), -65f, 140f, 0.72f, 1.12f, 0.28f);
-                swingLightIntensity = 10f;
-                if (burstSparks) burstSparks.Emit(20);
+                SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(14f, transform.eulerAngles.y, -26f), -65f, 145f, 1.02f, 1.62f, 0.34f);
+                SpawnSlash(slashArcPrefab, chestPos + transform.forward * 0.22f, Quaternion.Euler(24f, transform.eulerAngles.y, -18f), -55f, 150f, 0.82f, 1.35f, 0.28f);
+                SpawnSlash(slashArcPrefab, chestPos + transform.forward * 0.10f, Quaternion.Euler(6f, transform.eulerAngles.y, -32f), -70f, 140f, 0.68f, 1.15f, 0.24f);
+                swingLightIntensity = 16f;
+                if (burstSparks) burstSparks.Emit(36);
+                DealMeleeConeDamage(26f, 3.3f, 110f, isHeavy: false);
             }
             else if (step == 2)
             {
-                SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(-12f, transform.eulerAngles.y, 204f), 65f, -145f, 0.76f, 1.18f, 0.28f);
-                swingLightIntensity = 12f;
-                if (burstSparks) burstSparks.Emit(26);
+                SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(-12f, transform.eulerAngles.y, 204f), 65f, -150f, 1.08f, 1.72f, 0.34f);
+                SpawnSlash(slashArcPrefab, chestPos + transform.forward * 0.22f, Quaternion.Euler(-20f, transform.eulerAngles.y, 196f), 55f, -155f, 0.86f, 1.42f, 0.28f);
+                SpawnSlash(slashArcPrefab, chestPos + transform.forward * 0.10f, Quaternion.Euler(-4f, transform.eulerAngles.y, 212f), 70f, -145f, 0.72f, 1.22f, 0.24f);
+                swingLightIntensity = 18f;
+                if (burstSparks) burstSparks.Emit(42);
+                DealMeleeConeDamage(30f, 3.4f, 115f, isHeavy: false);
             }
             else
             {
-                SpawnSlash(crossSlashPrefab ? crossSlashPrefab : slashArcPrefab, chestPos + transform.forward * 0.25f,
-                    Quaternion.Euler(0f, transform.eulerAngles.y, 0f), 0f, 18f, 0.88f, 1.42f, 0.38f);
+                SpawnSlash(crossSlashPrefab ? crossSlashPrefab : slashArcPrefab, chestPos + transform.forward * 0.30f,
+                    Quaternion.Euler(0f, transform.eulerAngles.y, 0f), 0f, 22f, 1.24f, 2.08f, 0.44f);
+                SpawnSlash(slashArcPrefab, chestPos + transform.forward * 0.18f, Quaternion.Euler(10f, transform.eulerAngles.y, 0f), -80f, 175f, 1.10f, 1.85f, 0.36f);
                 SpawnEmberWave(transform.position + Vector3.up * 0.08f + transform.forward * 1.1f, transform.forward);
-                swingLightIntensity = 16f;
-                if (burstSparks) burstSparks.Emit(44);
+                swingLightIntensity = 24f;
+                if (burstSparks) burstSparks.Emit(64);
+                DealMeleeConeDamage(46f, 3.9f, 130f, isHeavy: true);
+            }
+        }
+
+        private void DealMeleeConeDamage(float damage, float range, float halfAngleDeg, bool isHeavy)
+        {
+            Vector3 center = transform.position + Vector3.up * 1.1f + transform.forward * (range * 0.42f);
+            var cols = Physics.OverlapSphere(center, range * 0.78f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var hitSet = new HashSet<IDamageable>();
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i].transform.IsChildOf(transform)) continue;
+                var dmg = cols[i].GetComponentInParent<IDamageable>();
+                if (dmg == null || !dmg.IsAlive || !hitSet.Add(dmg)) continue;
+
+                Vector3 targetPos = cols[i].bounds.center;
+                Vector3 toTarget = targetPos - transform.position;
+                Vector3 flatDir = new Vector3(toTarget.x, 0f, toTarget.z);
+                if (flatDir.magnitude > range + 0.6f) continue;
+                if (flatDir.sqrMagnitude > 0.25f && Vector3.Angle(transform.forward, flatDir.normalized) > halfAngleDeg) continue;
+
+                Vector3 hitDir = flatDir.sqrMagnitude > 0.01f ? flatDir.normalized : transform.forward;
+                dmg.TakeDamage(damage, targetPos, hitDir, gameObject, isHeavy);
+                ElementalVfxFactory.SpawnMeleeHitImpact(targetPos, hitDir, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, isHeavy);
             }
         }
 
@@ -759,14 +773,16 @@ namespace PirateLegends.Player
                     r.receiveShadows = false;
                 }
             }
-            go.transform.localScale = new Vector3(1.1f, 1.0f, 1.1f);
+            go.transform.localScale = new Vector3(1.55f, 1.35f, 1.45f);
+            ElementalVfxFactory.AttachWaveTrailVfx(go, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
             activeWaves.Add(new ActiveWave
             {
                 go = go,
                 mat = instMat,
                 velocity = dir * 18.5f,
                 life = 0f,
-                maxLife = 0.65f
+                maxLife = 0.65f,
+                hitTargets = new HashSet<IDamageable>()
             });
         }
 
@@ -811,6 +827,17 @@ namespace PirateLegends.Player
                     w.go.transform.position += w.velocity * dt;
                     float grow = Mathf.Lerp(1.0f, 2.2f, t);
                     w.go.transform.localScale = new Vector3(grow, Mathf.Lerp(1.1f, 0.7f, t), grow);
+                    var waveCols = Physics.OverlapSphere(w.go.transform.position + Vector3.up * 0.85f, 1.45f * grow * 0.65f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    for (int c = 0; c < waveCols.Length; c++)
+                    {
+                        if (waveCols[c].transform.IsChildOf(transform)) continue;
+                        var dmg = waveCols[c].GetComponentInParent<IDamageable>();
+                        if (dmg != null && dmg.IsAlive && w.hitTargets != null && w.hitTargets.Add(dmg))
+                        {
+                            dmg.TakeDamage(34f, waveCols[c].bounds.center, w.velocity.normalized, gameObject, true);
+                            SpawnFireImpactBurst(waveCols[c].bounds.center);
+                        }
+                    }
                 }
                 if (w.mat && w.mat.HasProperty("_Fade"))
                 {
@@ -839,6 +866,9 @@ namespace PirateLegends.Player
                     {
                         if (!hitInfo.collider.transform.IsChildOf(transform))
                         {
+                            var dmg = hitInfo.collider.GetComponentInParent<IDamageable>();
+                            if (dmg != null && dmg.IsAlive)
+                                dmg.TakeDamage(28f, hitInfo.point, step.normalized, gameObject, false);
                             SpawnFireImpactBurst(hitInfo.point);
                             hit = true;
                         }

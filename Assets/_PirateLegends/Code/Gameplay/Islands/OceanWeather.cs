@@ -226,26 +226,37 @@ namespace PirateLegends.World
                 var mm = rainMist.main;
                 mm.loop = true;
                 mm.playOnAwake = true;
-                mm.maxParticles = 240;
-                mm.startLifetime = new ParticleSystem.MinMaxCurve(.4f, .85f);
-                mm.startSpeed = new ParticleSystem.MinMaxCurve(.5f, 1.6f);
-                mm.startSize = new ParticleSystem.MinMaxCurve(.22f, .52f);
+                mm.maxParticles = 140;
+                mm.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.6f);
+                mm.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
+                mm.startSize = new ParticleSystem.MinMaxCurve(2.4f, 5.2f);
+                mm.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
                 mm.simulationSpace = ParticleSystemSimulationSpace.World;
                 var ms = rainMist.shape;
                 ms.shapeType = ParticleSystemShapeType.Box;
-                ms.scale = new Vector3(26f, 1.4f, 26f);
+                ms.scale = new Vector3(34f, 2.2f, 34f);
                 var me = rainMist.emission;
                 me.rateOverTime = 0f;
                 var mc = rainMist.colorOverLifetime;
                 mc.enabled = true;
                 var mg = new Gradient();
                 mg.SetKeys(
-                    new[] { new GradientColorKey(new Color(.82f, .90f, .98f), 0f), new GradientColorKey(new Color(.70f, .80f, .92f), 1f) },
-                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(.32f, .25f), new GradientAlphaKey(0f, 1f) }
+                    new[] { new GradientColorKey(new Color(.76f, .86f, .96f), 0f), new GradientColorKey(new Color(.56f, .68f, .82f), 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(.24f, .28f), new GradientAlphaKey(0f, 1f) }
                 );
                 mc.color = mg;
+                var proMistMat = Resources.Load<Material>("VFXPro/MAT_VFX_Pro_SmokeFlipbook");
+                if (proMistMat)
+                {
+                    var tsa = rainMist.textureSheetAnimation;
+                    tsa.enabled = true;
+                    tsa.mode = ParticleSystemAnimationMode.Grid;
+                    tsa.numTilesX = 4; tsa.numTilesY = 4;
+                    tsa.animation = ParticleSystemAnimationType.WholeSheet;
+                    tsa.frameOverTime = new ParticleSystem.MinMaxCurve(0f, 1f);
+                }
                 var mr = mistGo.GetComponent<ParticleSystemRenderer>();
-                if (renderer) mr.sharedMaterial = renderer.sharedMaterial;
+                mr.sharedMaterial = proMistMat ? proMistMat : (renderer ? renderer.sharedMaterial : null);
                 mr.renderMode = ParticleSystemRenderMode.Billboard;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;

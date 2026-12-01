@@ -31,6 +31,7 @@ namespace PirateLegends.Enemies
         [SerializeField] private Color secondaryColor = new Color(1f, 0.78f, 0.22f, 1f);
 
         private Animator animator;
+        private ForjafuegoEnemyCombat combat;
         private Transform spiritBladeTf;
         private GameObject shieldDomeGo;
         private ParticleSystem shieldRingPs;
@@ -63,6 +64,7 @@ namespace PirateLegends.Enemies
         private void Start()
         {
             animator = GetComponentInChildren<Animator>();
+            combat = GetComponent<ForjafuegoEnemyCombat>();
             BuildPersistentAura();
             BuildCharacterSignatureProp();
         }
@@ -245,6 +247,11 @@ namespace PirateLegends.Enemies
             }
 
             if (!animator || !animator.isActiveAndEnabled) return;
+            if (combat && !combat.IsAlive)
+            {
+                if (shieldDomeGo && shieldDomeGo.activeSelf) shieldDomeGo.SetActive(false);
+                return;
+            }
             var info = animator.GetCurrentAnimatorStateInfo(0);
             float nt = info.normalizedTime % 1f;
             if (info.shortNameHash != lastStateHash || nt < lastNormalizedTime - 0.5f)
@@ -256,7 +263,7 @@ namespace PirateLegends.Enemies
 
             if (shieldDomeGo)
             {
-                bool isShieldState = info.IsName("AS_shenspell4");
+                bool isShieldState = info.IsName("AS_shenspell4") || (combat && combat.IsShielded);
                 if (shieldDomeGo.activeSelf != isShieldState)
                     shieldDomeGo.SetActive(isShieldState);
                 if (isShieldState)
@@ -302,7 +309,11 @@ namespace PirateLegends.Enemies
 
                 case ForjafuegoEnemyKind.Shaco:
                     if (info.IsName("Spell3"))
-                        SpawnProjectile(projectileMesh, primaryVfxMat, transform.position + Vector3.up * 1.25f + fwd * 0.85f, transform.rotation, fwd * 14.5f, 1.05f, primaryColor, secondaryColor, 0.22f);
+                    {
+                        Vector3 pOrigin = transform.position + Vector3.up * 1.25f + fwd * 0.85f;
+                        Vector3 pDir = AimDirectionToPlayer(pOrigin, fwd);
+                        SpawnProjectile(projectileMesh, primaryVfxMat, pOrigin, Quaternion.LookRotation(pDir), pDir * 18f, 1.05f, primaryColor, secondaryColor, 0.22f);
+                    }
                     else if (info.IsName("Spell1"))
                         SpawnLayeredExplosion(transform.position + Vector3.up * 1.0f, primaryColor, secondaryColor, 32, 5.2f, true);
                     else if (info.IsName("Attack1") || info.IsName("Attack2") || info.IsName("Crit"))
@@ -317,9 +328,25 @@ namespace PirateLegends.Enemies
 
                 case ForjafuegoEnemyKind.Minion:
                     if (info.IsName("Attack1") || info.IsName("Attack2"))
-                        SpawnProjectile(projectileMesh, primaryVfxMat, transform.position + Vector3.up * 1.15f + fwd * 0.75f, transform.rotation, fwd * 12f, 1.25f, primaryColor, secondaryColor, 0.34f);
+                    {
+                        Vector3 pOrigin = transform.position + Vector3.up * 1.15f + fwd * 0.75f;
+                        Vector3 pDir = AimDirectionToPlayer(pOrigin, fwd);
+                        SpawnProjectile(projectileMesh, primaryVfxMat, pOrigin, Quaternion.LookRotation(pDir), pDir * 14f, 1.25f, primaryColor, secondaryColor, 0.34f);
+                    }
                     break;
             }
+        }
+
+        private Vector3 AimDirectionToPlayer(Vector3 origin, Vector3 fallbackFwd)
+        {
+            var p = PirateLegends.Player.PlayerHealth.Active;
+            if (p != null && p.CanBeTargeted)
+            {
+                Vector3 toP = (p.transform.position + Vector3.up * 1.1f) - origin;
+                if (toP.sqrMagnitude > 0.25f && toP.sqrMagnitude < 900f)
+                    return toP.normalized;
+            }
+            return fallbackFwd;
         }
 
         private void SpawnDissolveMesh(Mesh mesh, Material mat, Vector3 pos, Quaternion rot, float s0, float s1, float duration, Vector3 vel)

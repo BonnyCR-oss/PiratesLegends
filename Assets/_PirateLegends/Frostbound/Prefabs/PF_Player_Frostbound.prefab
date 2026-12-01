@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 255784704525725861}
   - component: {fileID: 2713143075226785305}
   - component: {fileID: 8332743067998256878}
+  - component: {fileID: 3170921705882313748}
+  - component: {fileID: 6911513029213410240}
   m_Layer: 0
   m_Name: PF_Player_Frostbound
   m_TagString: Player
@@ -110,8 +112,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Frostbound.FrostboundAbilities
   animator: {fileID: 455366724124054717}
   aimCamera: {fileID: 0}
-  bowPrefab: {fileID: 154350869062687344, guid: 7fc145895469a71438736a86131d90fd, type: 3}
-  arrowPrefab: {fileID: 7496903478058984897, guid: 1b2200d27ba26828c919aa82eb1d4056, type: 3}
+  bowPrefab: {fileID: 8558750819513650469, guid: 7fc145895469a71438736a86131d90fd, type: 3}
+  arrowPrefab: {fileID: 2278087531989037761, guid: 1b2200d27ba26828c919aa82eb1d4056, type: 3}
   lancePrefab: {fileID: 8351457761808367083, guid: 6b9cbfe8a34660bff848844c0673792c, type: 3}
   spikePrefab: {fileID: 3861448332528290768, guid: 32373f28d685cea9bb79bc9ccf2943c5, type: 3}
   fragmentPrefab: {fileID: 4936645337360914444, guid: aeac5a6b4c824d8cd9f8322b5e148572, type: 3}
@@ -159,6 +161,53 @@ MonoBehaviour:
   burstSound: {fileID: 8300000, guid: 795151278ab8d8b349cd1676138d3a3f, type: 3}
   volume: 0.65
   cameraImpulses: 1
+--- !u!114 &3170921705882313748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2343322467720805447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1d3ac065d7828f6a883b58581c24371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.PlayerHealth
+  maxHealth: 180
+  invulnerabilitySeconds: 0.35
+  regenDelaySeconds: 5.5
+  regenPerSecond: 8
+  respawnDelaySeconds: 2.6
+--- !u!114 &6911513029213410240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2343322467720805447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0dd653fdeeeae3fb910bfcd981d780e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Player.ElementalBasicAttack
+  element: 1
+  saberPrefab: {fileID: 919132149155446097, guid: 9134f9a8fe600b69499e5384f10b4964, type: 3}
+  slashArcPrefab: {fileID: 919132149155446097, guid: 4d5e050b2c77d877b8ef9a1923f66ddb, type: 3}
+  crossSlashPrefab: {fileID: 919132149155446097, guid: fae31c1e5e1bf4d9aa8ac8d6c08b29bb, type: 3}
+  wavePrefab: {fileID: 919132149155446097, guid: 79dde43528e8e63bdbdababbc9037d59, type: 3}
+  piratePistolPrefab: {fileID: 919132149155446097, guid: edc3f0065b7110fc3a44531f0ae1a894, type: 3}
+  elementalBulletPrefab: {fileID: 919132149155446097, guid: 5c08e1101c2bbdacf8647d3adeab1093, type: 3}
+  slashMaterial: {fileID: 2100000, guid: 6259f4b51535e7e1198c20dd53b5724e, type: 2}
+  sparkMaterial: {fileID: 2100000, guid: df2768faaaa98c8a3a5ae9573d399c49, type: 2}
+  auraParticleMaterial: {fileID: 2100000, guid: 19957285d3e4a8f2b862858c29f32307, type: 2}
+  bladeSheathMaterial: {fileID: 2100000, guid: 217119bb381457ae1aef1eeb832b747d, type: 2}
+  smokeMaterial: {fileID: 2100000, guid: 04b88ef7bfad9015390f3d30785e44af, type: 2}
+  saberWorldScale: 0.62
+  comboResetSeconds: 1.25
+  hit1Duration: 0.52
+  hit2Duration: 0.52
+  hit3Duration: 0.78
+  lungeDistance: 2
 --- !u!1001 &5742204992158963678
 PrefabInstance:
   m_ObjectHideFlags: 0

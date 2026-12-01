@@ -49,25 +49,27 @@ Shader "PirateLegends/IslandSky"
     float night = 1 - _Daylight;
     float overcast = saturate(_CloudCover * .65 + _Rain * .35);
 
-    // Clear-to-stormy atmospheric gradient
-    half3 clearHorizon = lerp(half3(.022, .042, .076), half3(.54, .73, .83), _Daylight);
-    half3 clearZenith  = lerp(half3(.004, .010, .030), half3(.10, .34, .66), _Daylight);
-    half3 stormHorizon = lerp(half3(.018, .026, .042), half3(.30, .36, .42), _Daylight);
-    half3 stormZenith  = lerp(half3(.008, .012, .022), half3(.16, .21, .27), _Daylight);
+    // AAA Clear-to-Stormy Atmospheric Gradient (rich Rayleigh tropical blue, golden horizon scatter, deep indigo-slate storm)
+    half3 clearHorizon = lerp(half3(.024, .048, .092), half3(.62, .80, .90), _Daylight);
+    half3 clearZenith  = lerp(half3(.004, .012, .038), half3(.06, .30, .70), _Daylight);
+    half3 stormHorizon = lerp(half3(.014, .022, .038), half3(.24, .30, .38), _Daylight);
+    half3 stormZenith  = lerp(half3(.006, .010, .020), half3(.11, .16, .23), _Daylight);
 
     half3 horizon = lerp(clearHorizon, stormHorizon, overcast);
     half3 zenith  = lerp(clearZenith, stormZenith, overcast);
-    half3 sky = lerp(horizon, zenith, pow(elevation, .46));
+    half3 sky = lerp(horizon, zenith, pow(elevation, .44));
 
-    // Celestial disk & Mie scattering halo (dimmed by heavy clouds)
+    // Celestial disk & HDR Mie scattering halo (triggers crisp ACES Bloom on clear skies!)
     float3 sunDir = normalize(_LightDirection.xyz);
     float alignment = dot(d, sunDir);
     float sunVis = pow(saturate(1 - _CloudCover * .88 - _Rain * .5), 1.6);
-    float disk = smoothstep(lerp(.99968, .99988, _Daylight), lerp(.99982, .99996, _Daylight), alignment);
-    float halo = pow(saturate(alignment), lerp(65, 280, _Daylight));
-    float wideGlow = pow(saturate(alignment * .5 + .5), 6) * .22;
-    sky += lerp(half3(.46, .58, .82), half3(5.2, 4.3, 3.0), _Daylight) * disk * sunVis;
-    sky += lerp(half3(.03, .05, .10), half3(.40, .27, .12), _Daylight) * halo * lerp(1, .25, overcast);
+    float disk = smoothstep(lerp(.99962, .99984, _Daylight), lerp(.99980, .99995, _Daylight), alignment);
+    float halo = pow(saturate(alignment), lerp(55, 220, _Daylight));
+    float wideGlow = pow(saturate(alignment * .5 + .5), 5) * .28;
+    sky += lerp(half3(.68, .82, 1.15), half3(8.5, 6.8, 4.4), _Daylight) * disk * sunVis;
+    sky += lerp(half3(.05, .09, .18), half3(.62, .38, .18), _Daylight) * halo * lerp(1, .22, overcast);
+    // Warm golden horizon haze facing sun during clear/partly cloudy skies
+    sky += half3(.32, .18, .08) * _Daylight * pow(1 - elevation, 3.2) * pow(saturate(alignment * .5 + .5), 2.5) * (1 - overcast * .85);
 
     // Stars visible through gaps in the clouds at night
     float2 starUV = float2(atan2(d.z, d.x) / 6.283185 + .5, asin(clamp(d.y, -1, 1)) / 3.141593 + .5);
@@ -99,29 +101,29 @@ Shader "PirateLegends/IslandSky"
     // Star occlusion by actual cloud density
     sky += stars * night * night * smoothstep(0, .18, d.y) * (1 - cloudMask) * pow(1 - _CloudCover * .85, 1.5);
 
-    // Volumetric cloud lighting: bright silver-lined tops, dark brooding storm bases
-    half3 litTop = lerp(half3(.06, .085, .14), half3(.92, .94, .96), _Daylight);
-    half3 darkBase = lerp(half3(.012, .017, .028), half3(.22, .26, .31), _Daylight);
-    darkBase = lerp(darkBase, lerp(half3(.007, .010, .018), half3(.13, .16, .20), _Daylight), _Rain);
+    // Volumetric cloud lighting: crisp HDR silver-lined tops, brooding dark storm bases
+    half3 litTop = lerp(half3(.08, .12, .22), half3(1.12, 1.14, 1.18), _Daylight);
+    half3 darkBase = lerp(half3(.010, .014, .025), half3(.19, .24, .30), _Daylight);
+    darkBase = lerp(darkBase, lerp(half3(.005, .008, .016), half3(.10, .13, .18), _Daylight), _Rain);
 
-    float verticalGrad = saturate(billow * .7 + detail * .3 - selfShadow * .42);
+    float verticalGrad = saturate(billow * .72 + detail * .28 - selfShadow * .46);
     half3 cloudColor = lerp(darkBase, litTop, verticalGrad);
 
     // Silver lining / forward scattering near sun/moon
-    float silverLining = pow(saturate(alignment), 8) * (1 - lowCloud * .65) * lowCloud * 1.8;
-    cloudColor += lerp(half3(.12, .18, .32), half3(.95, .82, .62), _Daylight) * (silverLining + wideGlow * (1 - selfShadow));
+    float silverLining = pow(saturate(alignment), 7) * (1 - lowCloud * .62) * lowCloud * 2.4;
+    cloudColor += lerp(half3(.18, .26, .48), half3(1.35, 1.12, .78), _Daylight) * (silverLining + wideGlow * (1 - selfShadow));
 
-    // In-cloud & bolt lightning illumination when cloudy or raining
+    // In-cloud & bolt HDR lightning illumination when cloudy or raining
     float flash = _LightningState.w;
     if (flash > .001)
     {
      float3 boltDir = normalize(float3(_LightningState.x, max(.18, _LightningState.y), _LightningState.z));
      float boltAlign = saturate(dot(d, boltDir));
-     float sheetGlow = pow(boltAlign, 5) * .65 + pow(boltAlign, 28) * 1.85;
-     float internalVein = smoothstep(.35, .78, detail) * (1 - smoothstep(.72, .98, billow));
-     half3 lightningTint = half3(.58, .76, 1.0) * flash;
-     cloudColor += lightningTint * (sheetGlow * (.45 + internalVein * 1.4) + .14);
-     sky += lightningTint * (pow(boltAlign, 12) * .55 + .08) * (1 - cloudMask * .4);
+     float sheetGlow = pow(boltAlign, 4.5) * .85 + pow(boltAlign, 24) * 2.45;
+     float internalVein = smoothstep(.32, .76, detail) * (1 - smoothstep(.70, .98, billow));
+     half3 lightningTint = half3(.72, .92, 1.35) * flash;
+     cloudColor += lightningTint * (sheetGlow * (.55 + internalVein * 1.85) + .18);
+     sky += lightningTint * (pow(boltAlign, 10) * .72 + .10) * (1 - cloudMask * .38);
     }
 
     float distanceFade = smoothstep(-.05, .22, d.y);
