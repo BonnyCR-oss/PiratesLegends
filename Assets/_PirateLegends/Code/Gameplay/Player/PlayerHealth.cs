@@ -162,6 +162,7 @@ namespace PirateLegends.Player
 
         private void OnGUI()
         {
+            if (PirateLegends.UI.PiratePlayerHUD.IsActiveInScene) return;
             if (!input || !input.isActiveAndEnabled) return;
 
             if (whiteTex == null)

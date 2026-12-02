@@ -64,6 +64,7 @@ namespace PirateLegends.Player
         private GameObject typhoonChargeAura;
         private Light typhoonChargeLight;
         private Transform typhoonChargeOrb;
+        private AudioSource typhoonChargeAudio;
 
         private void Update()
         {
@@ -106,6 +107,8 @@ namespace PirateLegends.Player
             if (orbitCam) orbitCam.SetAiming(true);
             if (animator) { animator.CrossFadeInFixedTime("Ability1", 0.08f, 0, 0.12f); animator.speed = 0.22f; }
             typhoonChargeAura = ElementalVfxFactory.CreateElementalChargeAura(transform, PirateElement.Wind, auraMat, out typhoonChargeLight, out typhoonChargeOrb);
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref typhoonChargeAudio);
+            typhoonChargeAudio = PirateLegends.Audio.ElementalAudioHub.StartChargeLoop(transform, PirateElement.Wind);
         }
 
         private void UpdateTyphoonCharge(float dt, bool held, bool released)
@@ -118,6 +121,7 @@ namespace PirateLegends.Player
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(fwd.normalized), 720f * dt);
             }
             float pct = Mathf.Clamp01(typhoonChargeTime / 1.8f);
+            PirateLegends.Audio.ElementalAudioHub.UpdateChargeLoop(typhoonChargeAudio, pct);
             if (typhoonChargeOrb)
                 typhoonChargeOrb.localScale = Vector3.one * Mathf.Lerp(0.24f, 0.85f, pct) * (1f + Mathf.Sin(Time.time * 26f) * 0.08f);
             if (typhoonChargeLight)
@@ -126,6 +130,7 @@ namespace PirateLegends.Player
             if (released || !held || typhoonChargeTime >= 4.5f)
             {
                 chargingTyphoon = false;
+                PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref typhoonChargeAudio);
                 if (typhoonChargeAura) Destroy(typhoonChargeAura);
                 typhoonChargeAura = null; typhoonChargeLight = null; typhoonChargeOrb = null;
                 if (orbitCam) orbitCam.SetAiming(false);
@@ -148,6 +153,7 @@ namespace PirateLegends.Player
         private void CancelTyphoonCharge()
         {
             chargingTyphoon = false;
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref typhoonChargeAudio);
             if (typhoonChargeAura) Destroy(typhoonChargeAura);
             typhoonChargeAura = null; typhoonChargeLight = null; typhoonChargeOrb = null;
             if (orbitCam) orbitCam.SetAiming(false);
@@ -161,6 +167,7 @@ namespace PirateLegends.Player
             Shake(0.18f, 0.42f);
             ElementalVfxFactory.SpawnAbilityCastBurst(center, PirateElement.Wind, 1.85f * mult);
             ElementalVfxFactory.SpawnImpactExplosion(center + Vector3.up * 0.5f, PirateElement.Wind, auraMat, sparkMat, smokeMat, isHeavy: true);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(center, PirateElement.Wind, 3, 1.0f);
             int hits = DealAreaDamage(center, 8.5f * mult, 88f * mult, true);
             CombatFeedback.SpawnPopup(center + Vector3.up * 2.6f, hits > 0 ? $"TIFÓN ESMERALDA x{hits}!" : "TIFÓN ESMERALDA!", new Color(0.32f, 1f, 0.62f), true, 1.35f);
             if (!IsDead) motor.MovementLocked = false;
@@ -198,9 +205,9 @@ namespace PirateLegends.Player
                 animator.CrossFadeInFixedTime(state, .08f);
             }
 
-            if (number == 1) StartCoroutine(CoCycloneBlast());
-            else if (number == 2) StartCoroutine(CoRazorGale());
-            else StartCoroutine(CoEmeraldTyphoon());
+            if (number == 1) { PirateLegends.Audio.ElementalAudioHub.PlayAbility(transform.position, PirateElement.Wind, 1, 1.0f); StartCoroutine(CoCycloneBlast()); }
+            else if (number == 2) { PirateLegends.Audio.ElementalAudioHub.PlayAbility(transform.position, PirateElement.Wind, 2, 1.0f); StartCoroutine(CoRazorGale()); }
+            else { PirateLegends.Audio.ElementalAudioHub.PlayAbility(transform.position, PirateElement.Wind, 3, 1.0f); StartCoroutine(CoEmeraldTyphoon()); }
             return true;
         }
 
@@ -304,8 +311,17 @@ namespace PirateLegends.Player
             animator.CrossFadeInFixedTime("Locomotion", .1f);
         }
 
+        public float Charge3Progress => chargingTyphoon ? Mathf.Clamp01(typhoonChargeTime / 1.8f) : 0f;
+        public void GetHudCooldowns(out float r1, out float m1, out float r2, out float m2, out float r3, out float m3)
+        {
+            r1 = Mathf.Max(0f, cdRemaining[0]); m1 = Mathf.Max(0.1f, cooldowns[0]);
+            r2 = Mathf.Max(0f, cdRemaining[1]); m2 = Mathf.Max(0.1f, cooldowns[1]);
+            r3 = Mathf.Max(0f, cdRemaining[2]); m3 = Mathf.Max(0.1f, cooldowns[2]);
+        }
+
         private void OnGUI()
         {
+            if (PirateLegends.UI.PiratePlayerHUD.IsActiveInScene) return;
             if (!input || !input.isActiveAndEnabled || Cursor.lockState != CursorLockMode.Locked) return;
             if (whiteTex == null)
             {

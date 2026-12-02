@@ -14,6 +14,9 @@ GameObject:
   - component: {fileID: 6618850425176444265}
   - component: {fileID: 2089868352899170049}
   - component: {fileID: 5437240284898059309}
+  - component: {fileID: 8866108857428692990}
+  - component: {fileID: 7422407702265305051}
+  - component: {fileID: 1887867481019642155}
   m_Layer: 0
   m_Name: PF_Player_Fire
   m_TagString: Player
@@ -143,6 +146,63 @@ MonoBehaviour:
   regenDelaySeconds: 5.5
   regenPerSecond: 8
   respawnDelaySeconds: 2.6
+--- !u!114 &8866108857428692990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602705733164976094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1552182283, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkObject
+  SortKey: 2327728685
+  ObjectInterest: 1
+  Flags: 262145
+  NestedObjects: []
+  NetworkedBehaviours:
+  - {fileID: 7422407702265305051}
+  - {fileID: 1887867481019642155}
+  ForceRemoteRenderTimeframe: 0
+--- !u!114 &7422407702265305051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602705733164976094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 506319458, guid: e725a070cec140c4caffb81624c8c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Fusion.Runtime.dll::Fusion.NetworkMecanimAnimator
+  Animator: {fileID: 5956881169735515409}
+  ApplyTiming: 2
+  SyncSettings: 79
+  StateHashes: 00000000325a708301e955b428a981077af3fe2e125b797f0f5cbe3898284ce5bb984f432279457c01c946dab449420b97f941ad781dc5ba4baee08d82f490aa27b07715f2e93a8a192ab277
+  TriggerHashes: 0000000028a981070d286c40
+  TotalWords: 2
+--- !u!114 &1887867481019642155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602705733164976094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c560fc62520f670be85705033c6c702e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PirateLegends.Multiplayer.PirateNetworkPlayer
+  element: 0
+  _PlayerName:
+    _length: 0
+    _data:
+      Data: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  _CurrentHealth: 0
+  _MaxHealth: 0
 --- !u!1 &8362200440868638572
 GameObject:
   m_ObjectHideFlags: 0

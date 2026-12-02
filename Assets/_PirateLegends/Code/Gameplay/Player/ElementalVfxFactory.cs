@@ -24,6 +24,7 @@ namespace PirateLegends.Player
         private static Material proIceCrystalMat;
         private static Material proFrostWispMat;
         private static bool proMatsLoaded;
+        public static bool SuppressNetworkBroadcast;
 
         private static void EnsureProMaterials()
         {
@@ -168,6 +169,8 @@ namespace PirateLegends.Player
         /// </summary>
         public static void SpawnAbilityCastBurst(Vector3 pos, PirateElement elem, float scale = 1.2f)
         {
+            if (!SuppressNetworkBroadcast)
+                PirateLegends.Multiplayer.PirateNetworkPlayer.BroadcastLocalAbilityCast(pos, elem, scale);
             EnsureProMaterials();
             GetPalette(elem, out Color core, out Color mid, out _);
 
@@ -1015,6 +1018,8 @@ namespace PirateLegends.Player
         // =====================================================================
         public static void SpawnImpactExplosion(Vector3 point, PirateElement elem, Material auraMat, Material sparkMat, Material smokeMat, bool isHeavy = false)
         {
+            if (!SuppressNetworkBroadcast)
+                PirateLegends.Multiplayer.PirateNetworkPlayer.BroadcastLocalImpact(point, elem, isHeavy);
             GetPalette(elem, out Color core, out Color mid, out Color dark);
             float scale = isHeavy ? 1.55f : 1.10f;
             Material pMat = auraMat ? auraMat : sparkMat;
@@ -1145,6 +1150,8 @@ namespace PirateLegends.Player
         // =====================================================================
         public static void SpawnSlashPowerAccent(Vector3 center, Vector3 forward, Vector3 right, PirateElement elem, int comboStep, Material auraMat, Material sparkMat, Material smokeMat)
         {
+            if (!SuppressNetworkBroadcast)
+                PirateLegends.Multiplayer.PirateNetworkPlayer.BroadcastLocalSlash(center, forward, right, elem, comboStep);
             GetPalette(elem, out Color core, out Color mid, out Color dark);
             bool heavy = comboStep == 3;
             float mult = heavy ? 1.55f : 1.15f;

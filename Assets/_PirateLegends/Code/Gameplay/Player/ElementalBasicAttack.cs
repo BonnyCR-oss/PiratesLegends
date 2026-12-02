@@ -117,6 +117,8 @@ namespace PirateLegends.Player
         public PirateElement Element => element;
         public bool IsBasicAttacking => attackTimer > 0f;
         public bool IsBlocking => isBlocking;
+        public bool IsPistolEquipped => pistolMode;
+        public bool IsAiming => isAiming;
 
         public void Configure(
             PirateElement elem,
@@ -570,6 +572,7 @@ namespace PirateLegends.Player
             }
 
             ElementalVfxFactory.SpawnMuzzleFlash(spawnPos, shotDir, element, auraParticleMaterial, sparkMaterial, smokeMaterial);
+            PirateLegends.Audio.ElementalAudioHub.PlayShot(spawnPos, element);
             swingLightIntensity = 14f;
 
             GameObject bgo = elementalBulletPrefab
@@ -658,6 +661,7 @@ namespace PirateLegends.Player
             if (orbitCam) orbitCam.AddImpulse(step == 3 ? 0.06f : 0.03f, step == 3 ? 0.16f : 0.10f);
             Vector3 chestPos = transform.position + Vector3.up * 1.25f + transform.forward * 0.40f;
             ElementalVfxFactory.SpawnSlashPowerAccent(chestPos, transform.forward, transform.right, element, step, auraParticleMaterial, sparkMaterial, smokeMaterial);
+            PirateLegends.Audio.ElementalAudioHub.PlaySlash(chestPos, element, step);
             if (step == 1)
             {
                 SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(14f, transform.eulerAngles.y, -26f), 145f, 0.94f, 1.50f, 0.34f);

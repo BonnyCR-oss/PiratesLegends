@@ -87,6 +87,13 @@ namespace PirateLegends.Player
 
         public bool CanCast => cooldownRemaining <= 0f && !IsActive;
         public float CooldownRemaining => Mathf.Max(0f, cooldownRemaining);
+        public float Charge3Progress => chargingSolarNova ? Mathf.Clamp01(solarChargeTime / 1.8f) : 0f;
+        public void GetHudCooldowns(out float r1, out float m1, out float r2, out float m2, out float r3, out float m3)
+        {
+            r1 = Mathf.Max(0f, cooldownRemaining); m1 = Mathf.Max(0.1f, cooldownSeconds);
+            r2 = Mathf.Max(0f, cd2Remaining);      m2 = Cooldown2;
+            r3 = Mathf.Max(0f, cd3Remaining);      m3 = Cooldown3;
+        }
         public float CooldownDuration => cooldownSeconds;
 
         public void ConfigureVfxAssets(Material flame, Material spark, Material smoke, Material slash, Material sheath, Mesh shockwave)
@@ -217,6 +224,7 @@ namespace PirateLegends.Player
         private GameObject solarChargeAura;
         private Light solarChargeLight;
         private Transform solarChargeOrb;
+        private AudioSource solarChargeAudio;
 
         private void CastMeteorRain()
         {
@@ -234,6 +242,7 @@ namespace PirateLegends.Player
                 blastTriggeredThisCast = true; // prevent H1 eruption apex from firing during H2
             }
             ElementalVfxFactory.SpawnAbilityCastBurst(playerRoot ? playerRoot.position : transform.position, PirateElement.Fire, 1.35f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(playerRoot ? playerRoot.position : transform.position, PirateElement.Fire, 2, 1.0f);
             StartCoroutine(CoMeteorRain());
         }
 
@@ -274,6 +283,8 @@ namespace PirateLegends.Player
             }
             solarChargeAura = ElementalVfxFactory.CreateElementalChargeAura(
                 playerRoot ? playerRoot : transform, PirateElement.Fire, flameMaterial, out solarChargeLight, out solarChargeOrb);
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref solarChargeAudio);
+            solarChargeAudio = PirateLegends.Audio.ElementalAudioHub.StartChargeLoop(playerRoot ? playerRoot : transform, PirateElement.Fire);
         }
 
         private void UpdateSolarNovaCharge(float dt, bool stillHeld, bool released)
@@ -286,6 +297,7 @@ namespace PirateLegends.Player
                     playerRoot.rotation = Quaternion.RotateTowards(playerRoot.rotation, Quaternion.LookRotation(fwd.normalized), 720f * dt);
             }
             float pct = Mathf.Clamp01(solarChargeTime / 1.8f);
+            PirateLegends.Audio.ElementalAudioHub.UpdateChargeLoop(solarChargeAudio, pct);
             if (solarChargeOrb)
                 solarChargeOrb.localScale = Vector3.one * Mathf.Lerp(0.24f, 0.88f, pct) * (1f + Mathf.Sin(Time.time * 24f) * 0.08f);
             if (solarChargeLight)
@@ -299,6 +311,7 @@ namespace PirateLegends.Player
         {
             chargingSolarNova = false;
             cd3Remaining = Cooldown3;
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref solarChargeAudio);
             if (solarChargeAura) Destroy(solarChargeAura);
             solarChargeAura = null; solarChargeLight = null; solarChargeOrb = null;
             if (orbitCam) { orbitCam.SetAiming(false); orbitCam.AddImpulse(0.22f, 0.45f); }
@@ -317,6 +330,7 @@ namespace PirateLegends.Player
             float mult = Mathf.Lerp(1.0f, 1.45f, chargePct);
             ElementalVfxFactory.SpawnAbilityCastBurst(origin, PirateElement.Fire, 1.4f);
             ElementalVfxFactory.SpawnImpactExplosion(target + Vector3.up * 0.4f, PirateElement.Fire, flameMaterial, sparkMaterial, smokeMaterial, isHeavy: true);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(target, PirateElement.Fire, 3, 1.0f);
             for (int i = 0; i < 8; i++)
             {
                 float a = (i / 8f) * Mathf.PI * 2f;
@@ -331,6 +345,7 @@ namespace PirateLegends.Player
         private void CancelSolarNovaCharge()
         {
             chargingSolarNova = false;
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref solarChargeAudio);
             if (solarChargeAura) Destroy(solarChargeAura);
             solarChargeAura = null; solarChargeLight = null; solarChargeOrb = null;
             if (orbitCam) orbitCam.SetAiming(false);
@@ -389,6 +404,7 @@ namespace PirateLegends.Player
 
             // 1. Expanding 3D Magma Shockwave Mesh + Flash Light + AAA Flipbook & Heat Distortion Cast Burst
             ElementalVfxFactory.SpawnAbilityCastBurst(center, PirateElement.Fire, 1.65f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(center, PirateElement.Fire, 1, 1.0f);
             SpawnShockwaveRing(center + Vector3.up * 0.12f, aoeRadius);
 
             // 2. 8 Towering Perimeter Flame Pillars + Center Eruption
@@ -784,6 +800,7 @@ namespace PirateLegends.Player
 
         private void OnGUI()
         {
+            if (PirateLegends.UI.PiratePlayerHUD.IsActiveInScene) return;
             if (!input || !input.isActiveAndEnabled || Cursor.lockState != CursorLockMode.Locked) return;
 
             if (whiteTex == null)

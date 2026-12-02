@@ -46,6 +46,8 @@ namespace PirateLegends.Player
             fireAbility = GetComponentInChildren<FireAbility>();
             if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
             if (animator) animator.applyRootMotion = fireAbility != null;
+            if (!GetComponent<PirateLegends.Audio.PlayerFootstepAudio>())
+                gameObject.AddComponent<PirateLegends.Audio.PlayerFootstepAudio>();
         }
         private Collider ProbeGround(Vector3 carry)
         {

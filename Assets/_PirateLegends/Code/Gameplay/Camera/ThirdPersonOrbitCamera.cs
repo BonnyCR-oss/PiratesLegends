@@ -28,6 +28,7 @@ namespace PirateLegends.CameraSystem
         private float aimBlend;
         private Camera cam;
         private float baseFov = 60f;
+        private float ignoreLookUntil;
         public void SetAiming(bool isAiming) => aiming = isAiming;
         public void AddImpulse(float strength, float duration)
         {
@@ -35,11 +36,20 @@ namespace PirateLegends.CameraSystem
             impulseDuration = Mathf.Max(.01f, duration);
             impulseTime = impulseDuration;
         }
+        public void SetOrbitParameters(float dist, float initialPitch)
+        {
+            distance = Mathf.Max(.5f, dist);
+            pitch = Mathf.Clamp(initialPitch, minPitch, maxPitch);
+            currentDistance = distance;
+        }
         public void Configure(Transform follow, PlayerInputReader reader, Transform root)
         {
             target = follow; input = reader; playerRoot = root;
             locomotion = root.GetComponent<PlayerLocomotion>();
-            yaw = root.eulerAngles.y; currentDistance = distance;
+            yaw = root.eulerAngles.y;
+            pitch = Mathf.Clamp(14f, minPitch, maxPitch);
+            currentDistance = distance;
+            ignoreLookUntil = Time.unscaledTime + 0.15f;
         }
         private void Awake()
         {
@@ -55,7 +65,7 @@ namespace PirateLegends.CameraSystem
             bool steering = ship && ship.IsSteering;
             if (steering) lastHelm = ship;
             helmBlend = Mathf.MoveTowards(helmBlend, steering ? 1f : 0f, Time.deltaTime / .55f);
-            Vector2 look = steering ? Vector2.zero : input.Look;
+            Vector2 look = (steering || Time.unscaledTime < ignoreLookUntil) ? Vector2.zero : input.Look;
             yaw = Mathf.Repeat(yaw + look.x * sensitivity, 360f);
             pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
             bool aimActive = aiming && !steering;

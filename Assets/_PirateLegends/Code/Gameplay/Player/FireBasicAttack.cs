@@ -102,6 +102,8 @@ namespace PirateLegends.Player
 
         public bool IsBasicAttacking => attackTimer > 0f;
         public bool IsBlocking => isBlocking;
+        public bool IsPistolEquipped => pistolMode;
+        public bool IsAiming => isAiming;
         public Material FireSlashMaterial => fireSlashMaterial;
         public Material FireSparkMaterial => fireSparkMaterial;
         public Material BladeFlameMaterial => bladeFlameMaterial;
@@ -580,6 +582,7 @@ namespace PirateLegends.Player
 
             // Blazing Fire Muzzle Flash + Smoke + Sparks
             ElementalVfxFactory.SpawnMuzzleFlash(spawnPos, shotDir, PirateElement.Fire, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
+            PirateLegends.Audio.ElementalAudioHub.PlayShot(spawnPos, PirateElement.Fire);
             swingLightIntensity = 14f;
 
             // Create Fire Bullet projectile with layered flames, embers & volcanic smoke!
@@ -674,6 +677,7 @@ namespace PirateLegends.Player
             if (orbitCam) orbitCam.AddImpulse(step == 3 ? 0.06f : 0.03f, step == 3 ? 0.16f : 0.10f);
             Vector3 chestPos = transform.position + Vector3.up * 1.25f + transform.forward * 0.40f;
             ElementalVfxFactory.SpawnSlashPowerAccent(chestPos, transform.forward, transform.right, PirateElement.Fire, step, bladeFlameMaterial, fireSparkMaterial, bladeSmokeMaterial);
+            PirateLegends.Audio.ElementalAudioHub.PlaySlash(chestPos, PirateElement.Fire, step);
             if (step == 1)
             {
                 SpawnSlash(slashArcPrefab, chestPos, Quaternion.Euler(14f, transform.eulerAngles.y, -26f), -65f, 145f, 1.02f, 1.62f, 0.34f);

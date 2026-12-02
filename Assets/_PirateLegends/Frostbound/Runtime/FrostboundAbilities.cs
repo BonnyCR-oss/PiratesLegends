@@ -146,6 +146,7 @@ namespace PirateLegends.Frostbound
         {
             status="Impacto glacial · objetivo fijado";
             ElementalVfxFactory.SpawnAbilityCastBurst(transform.position, PirateElement.Ice, 1.35f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(target, PirateElement.Ice, 1, 1.0f);
             yield return new WaitForSeconds(13f/30);
             vfx.Begin(1, target);
             yield return new WaitForSeconds(44f/30);
@@ -157,6 +158,7 @@ namespace PirateLegends.Frostbound
         {
             status="Lanzas de escarcha · dirección fijada";
             ElementalVfxFactory.SpawnAbilityCastBurst(transform.position, PirateElement.Ice, 1.25f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(transform.position, PirateElement.Ice, 2, 1.0f);
             yield return new WaitForSeconds(33f/30);
             vfx.Begin(2, target);
             yield return new WaitForSeconds(34f/30);
@@ -173,6 +175,14 @@ namespace PirateLegends.Frostbound
         private GameObject bowAuraObj;
         private Light bowAuraLight;
         private float bowChargeTime;
+        private AudioSource bowChargeAudio;
+        public float Charge3Progress => (bow != null && (aimingBow || bowChargeTime > 0.05f)) ? Mathf.Clamp01(bowChargeTime / 2.2f) : 0f;
+        public void GetHudCooldowns(out float r1, out float m1, out float r2, out float m2, out float r3, out float m3)
+        {
+            r1 = Mathf.Max(0f, ready[0] - Time.time); m1 = Mathf.Max(0.1f, cooldown1);
+            r2 = Mathf.Max(0f, ready[1] - Time.time); m2 = Mathf.Max(0.1f, cooldown2);
+            r3 = Mathf.Max(0f, ready[2] - Time.time); m3 = Mathf.Max(0.1f, cooldown3);
+        }
 
         IEnumerator Bow()
         {
@@ -181,6 +191,8 @@ namespace PirateLegends.Frostbound
             if (!orbitCam && aimCamera) orbitCam = aimCamera.GetComponent<ThirdPersonOrbitCamera>();
             if (orbitCam) orbitCam.SetAiming(true);
             SpawnBowArcherAura();
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref bowChargeAudio);
+            bowChargeAudio = PirateLegends.Audio.ElementalAudioHub.StartChargeLoop(transform, PirateElement.Ice);
 
             // Smoothly turn character toward camera from frame 1 so the bow NEVER flips backwards!
             float age = 0f;
@@ -196,6 +208,7 @@ namespace PirateLegends.Frostbound
             while(age<79f/30)
             {
                 age+=Time.deltaTime; bowChargeTime+=Time.deltaTime;
+                PirateLegends.Audio.ElementalAudioHub.UpdateChargeLoop(bowChargeAudio, bowChargeTime / 2.6f);
                 TrackCameraYaw(720f);
                 bowScale=Mathf.SmoothStep(.01f, 1.12f, Mathf.InverseLerp(10f/30, 34f/30, age));
                 if(stringLine) stringLine.enabled=age>=34f/30;
@@ -208,10 +221,12 @@ namespace PirateLegends.Frostbound
             while(!releaseRequested)
             {
                 bowChargeTime += Time.deltaTime;
+                PirateLegends.Audio.ElementalAudioHub.UpdateChargeLoop(bowChargeAudio, bowChargeTime / 2.6f);
                 TrackCameraYaw(840f);
                 yield return null;
             }
             aimingBow=false;
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref bowChargeAudio);
             Vector3 chosen=aimPoint;
             animator.speed=1; animator.Play("Ability3",0,(114f/30)/clip3Length);
             yield return new WaitForSeconds(3f/30);
@@ -225,6 +240,7 @@ namespace PirateLegends.Frostbound
             ElementalVfxFactory.SpawnAbilityCastBurst(origin, PirateElement.Ice, 1.45f);
             ElementalVfxFactory.SpawnMuzzleFlash(origin, shotDir, PirateElement.Ice, glowMaterial, glowMaterial, null);
             ElementalVfxFactory.SpawnSlashPowerAccent(origin, shotDir, transform.right, PirateElement.Ice, 2, glowMaterial, glowMaterial, null);
+            PirateLegends.Audio.ElementalAudioHub.PlayShot(origin, PirateElement.Ice, 1.0f);
 
             Launch(arrowPrefab, origin, origin + shotDir * 60f, arrowSpeed * 1.15f, arrowDamage, arrowRadius, true);
             status="Flecha liberada · impacto glacial";
@@ -341,6 +357,7 @@ namespace PirateLegends.Frostbound
             DamagedTargets+=hits; status=$"Impacto · {hits} objetivo(s) · daño {damage:0}";
             vfx.Impact(point,radius,slam?1:arrow?3:2);
             ElementalVfxFactory.SpawnImpactExplosion(point, PirateElement.Ice, glowMaterial, glowMaterial, null, isHeavy: slam || arrow);
+            if (arrow) PirateLegends.Audio.ElementalAudioHub.PlayAbility(point, PirateElement.Ice, 3, 1.0f);
         }
         void Shard(Vector3 position,float size)
         {
@@ -352,6 +369,7 @@ namespace PirateLegends.Frostbound
         void Finish() { vfx.StopCharge(); busy=false; aimingBow=false; motor.MovementLocked=false; animator.speed=1; animator.CrossFadeInFixedTime("Locomotion",.1f); cast=null; }
         void CancelCast()
         {
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref bowChargeAudio);
             StopAllCoroutines(); if(bow) Destroy(bow); if(nockedArrow) Destroy(nockedArrow); if(dissolvingBow) Destroy(dissolvingBow);
             DestroyBowArcherAura();
             if (orbitCam) orbitCam.SetAiming(false);

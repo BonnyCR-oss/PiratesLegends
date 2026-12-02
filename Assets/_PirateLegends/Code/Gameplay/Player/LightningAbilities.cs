@@ -30,6 +30,7 @@ namespace PirateLegends.Player
         private GameObject spearChargeAura;
         private Light spearChargeLight;
         private Transform spearChargeOrb;
+        private AudioSource spearChargeAudio;
 
         private GUIStyle titleStyle, readyStyle, cdStyle;
 
@@ -125,6 +126,7 @@ namespace PirateLegends.Player
             if (animator) animator.CrossFadeInFixedTime("BasicAttack3", 0.06f, 0, 0.10f);
             Shake(0.15f, 0.28f);
             ElementalVfxFactory.SpawnImpactExplosion(endPos + Vector3.up * 0.4f, PirateElement.Lightning, auraMat, sparkMat, smokeMat, isHeavy: true);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(endPos, PirateElement.Lightning, 1, 1.0f);
             int hits = DealAreaDamage(endPos, 5.8f, 76f, true);
             CombatFeedback.SpawnPopup(endPos + Vector3.up * 2.4f, hits > 0 ? $"DESTELLO VOLTAICO x{hits}!" : "DESTELLO VOLTAICO!", new Color(0.45f, 0.94f, 1f), true, 1.25f);
         }
@@ -136,6 +138,7 @@ namespace PirateLegends.Player
             FaceCamera();
             if (animator) animator.CrossFadeInFixedTime("BasicAttack2", 0.06f, 0, 0f);
             ElementalVfxFactory.SpawnAbilityCastBurst(transform.position, PirateElement.Lightning, 1.15f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(transform.position, PirateElement.Lightning, 2, 1.0f);
             StartCoroutine(CoOrbStorm());
         }
 
@@ -192,6 +195,8 @@ namespace PirateLegends.Player
             if (orbitCam) orbitCam.SetAiming(true);
             if (animator) { animator.CrossFadeInFixedTime("BasicAttack1", 0.08f, 0, 0.12f); animator.speed = 0.22f; }
             spearChargeAura = ElementalVfxFactory.CreateElementalChargeAura(transform, PirateElement.Lightning, sparkMat ? sparkMat : auraMat, out spearChargeLight, out spearChargeOrb);
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref spearChargeAudio);
+            spearChargeAudio = PirateLegends.Audio.ElementalAudioHub.StartChargeLoop(transform, PirateElement.Lightning);
         }
 
         private void UpdateSpearCharge(float dt, bool held, bool released)
@@ -204,6 +209,7 @@ namespace PirateLegends.Player
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(fwd.normalized), 720f * dt);
             }
             float pct = Mathf.Clamp01(spearChargeTime / 1.8f);
+            PirateLegends.Audio.ElementalAudioHub.UpdateChargeLoop(spearChargeAudio, pct);
             if (spearChargeOrb)
                 spearChargeOrb.localScale = Vector3.one * Mathf.Lerp(0.24f, 0.88f, pct) * (1f + Mathf.Sin(Time.time * 32f) * 0.10f);
             if (spearChargeLight)
@@ -217,6 +223,7 @@ namespace PirateLegends.Player
         {
             chargingSpear = false;
             cdRemaining[2] = cooldowns[2];
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref spearChargeAudio);
             if (spearChargeAura) Destroy(spearChargeAura);
             spearChargeAura = null; spearChargeLight = null; spearChargeOrb = null;
             if (orbitCam) orbitCam.SetAiming(false);
@@ -233,12 +240,14 @@ namespace PirateLegends.Player
 
             ElementalVfxFactory.GetPalette(PirateElement.Lightning, out Color core, out Color mid, out _);
             SpawnChainBolt(origin, target, core * 3.2f, mid * 2.6f);
+            PirateLegends.Audio.ElementalAudioHub.PlayAbility(target, PirateElement.Lightning, 3, 1.0f);
             StartCoroutine(CoStormTempestAt(target, Mathf.Lerp(1.0f, 1.45f, chargePct)));
         }
 
         private void CancelSpearCharge()
         {
             chargingSpear = false;
+            PirateLegends.Audio.ElementalAudioHub.StopChargeLoop(ref spearChargeAudio);
             if (spearChargeAura) Destroy(spearChargeAura);
             spearChargeAura = null; spearChargeLight = null; spearChargeOrb = null;
             if (orbitCam) orbitCam.SetAiming(false);
@@ -320,8 +329,17 @@ namespace PirateLegends.Player
             if (chargingSpear) CancelSpearCharge();
         }
 
+        public float Charge3Progress => chargingSpear ? Mathf.Clamp01(spearChargeTime / 1.8f) : 0f;
+        public void GetHudCooldowns(out float r1, out float m1, out float r2, out float m2, out float r3, out float m3)
+        {
+            r1 = Mathf.Max(0f, cdRemaining[0]); m1 = Mathf.Max(0.1f, cooldowns[0]);
+            r2 = Mathf.Max(0f, cdRemaining[1]); m2 = Mathf.Max(0.1f, cooldowns[1]);
+            r3 = Mathf.Max(0f, cdRemaining[2]); m3 = Mathf.Max(0.1f, cooldowns[2]);
+        }
+
         private void OnGUI()
         {
+            if (PirateLegends.UI.PiratePlayerHUD.IsActiveInScene) return;
             if (!input || !input.isActiveAndEnabled || Cursor.lockState != CursorLockMode.Locked) return;
             if (titleStyle == null)
             {
