@@ -253,12 +253,9 @@ namespace PirateLegends.UI
                 valid &= "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".IndexOf(character) >= 0;
             if (valid)
             {
-                string finalCode = code;
-                LaunchMatchWithLoading($"UNIENDO A TRIPULACIÓN · {finalCode}", "Conectando sala cooperativa en Photon Fusion 2...", () =>
-                {
-                    if (menuMusic) menuMusic.Stop();
-                    PirateSessionManager.EnsureInstance().BeginMultiplayerMatch(finalCode);
-                });
+                bool isCreator = !string.IsNullOrEmpty(teamCode) && code == teamCode;
+                if (teamFeedback) teamFeedback.text = $"Abriendo sala de espera {code}...";
+                PirateSessionManager.EnsureInstance().OpenCoopWaitingRoom(code, isCreator);
             }
             else if (teamFeedback)
                 teamFeedback.text = "Ingresa un código válido de 6 caracteres (o genera uno primero).";

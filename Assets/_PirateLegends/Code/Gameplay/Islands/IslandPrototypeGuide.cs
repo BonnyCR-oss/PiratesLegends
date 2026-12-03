@@ -64,37 +64,41 @@ private void Update()
         }
         private void OnGUI()
         {
-            if (title == null)
+            // Removed old bulky prototype help box — show ONLY a clean contextual [E] prompt when near an interactable!
+            if (!ship) return;
+            bool steering = ship.IsSteering;
+            string prompt = null;
+            if (steering)
+                prompt = $"[E] Soltar timón  ·  {Mathf.Abs(ship.Speed):0.0} m/s  ·  [W/S] Velas  [A/D] Timón  [ESPACIO] Ancla";
+            else if (ship.IsNearWheel && ship.IsHelmBlockedByRemote)
+                prompt = $"Timón ocupado por {(string.IsNullOrEmpty(ship.RemoteDriverName) ? "otro pirata" : ship.RemoteDriverName)}";
+            else if (ship.CanTakeHelm)
+                prompt = "[E] Tomar el timón de La Desobediente";
+            else if (ship.CanUseCabinDoors)
+                prompt = ship.CabinDoorsOpen ? "[E] Cerrar puertas de la cabina" : "[E] Abrir puertas de la cabina";
+            else if (ship.CanBoard)
+                prompt = "[E] Abordar La Desobediente";
+            else if (ship.CanDisembark)
+                prompt = "[E] Desembarcar al muelle";
+
+            if (string.IsNullOrEmpty(prompt)) return;
+
+            if (controls == null)
             {
-                title = new GUIStyle(GUI.skin.label) { fontSize = 21, fontStyle = FontStyle.Bold };
-                title.normal.textColor = new Color(1f,.93f,.76f);
-                controls = new GUIStyle(GUI.skin.label) { fontSize = 13 };
-                controls.normal.textColor = new Color(.86f,.93f,.96f);
+                controls = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                controls.normal.textColor = new Color(1f, 0.94f, 0.76f);
             }
-            GUI.Box(new Rect(18,18,440,weather ? 137 : ship ? 114 : 91), GUIContent.none);
-            GUI.Label(new Rect(32,25,410,29), CurrentZoneTitle(), title);
-            bool steering = ship && ship.IsSteering;
-            string movement = steering ? "W/S · Avance y reversa   A/D · Girar   Clic Der · Mirar   Espacio · Frenar"
-                : motor.IsSwimming ? "WASD · Nadar"
-                : "WASD · Mover   Shift · Correr   Espacio · Saltar";
-            GUI.Label(new Rect(32,55,420,23), movement, controls);
-            if (weather)
-            {
-                string state = weather.WeatherLabel;
-                GUI.Label(new Rect(32,121,420,23), $"{state}   ·   F6 Cambiar clima", controls);
-            }
-            if (ship)
-            {
-                string prompt = steering ? $"E · Soltar timón   |   {Mathf.Abs(ship.Speed):0.0} m/s"
-                    : ship.CanTakeHelm ? "E · Tomar el timón"
-                    : ship.CanUseCabinDoors ? (ship.CabinDoorsOpen ? "E · Cerrar las puertas" : "E · Abrir las puertas")
-                    : ship.CanBoard ? "E · Embarcar"
-                    : ship.CanDisembark ? "E · Desembarcar"
-                    : motor.RidingShip == ship ? "Acércate al timón o a las puertas de la cabina"
-                    : "Ve al final del muelle para embarcar con E";
-                GUI.Label(new Rect(32,99,420,23), prompt, controls);
-            }
-            GUI.Label(new Rect(32,77,420,23), $"Ratón · Cámara   {abilityControls}   Esc · Personaje", controls);
+            float w = 480f, h = 36f;
+            float x = (Screen.width - w) * 0.5f;
+            float y = Screen.height - 152f;
+            var prev = GUI.color;
+            GUI.color = new Color(0.05f, 0.08f, 0.13f, 0.84f);
+            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+            GUI.color = new Color(0.88f, 0.72f, 0.36f, 0.85f);
+            GUI.DrawTexture(new Rect(x, y + h - 2f, w, 2f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(x + 10f, y + 2f, w - 20f, h - 4f), prompt, controls);
+            GUI.color = prev;
         }
     }
 }

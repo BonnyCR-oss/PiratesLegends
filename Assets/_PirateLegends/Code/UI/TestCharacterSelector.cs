@@ -146,6 +146,17 @@ namespace PirateLegends.UI
                 previewLight.range = 9; previewLight.spotAngle = 65; previewLight.innerSpotAngle = 40;
                 previewLight.shadows = LightShadows.None;
             }
+            var session = PirateSessionManager.Instance;
+            if (islandMode && session != null && session.HasLobbySelection)
+            {
+                int lobbyIdx = Mathf.Clamp(session.SelectedCharacterIndex, 0, characters.Length - 1);
+                if (characters[lobbyIdx].prefab)
+                {
+                    SelectCharacter(lobbyIdx);
+                    BeginTest();
+                    return;
+                }
+            }
             for (int i = 0; i < characters.Length; i++)
                 if (characters[i].prefab) { SelectCharacter(i); break; }
             SetMenu(true);
@@ -311,9 +322,13 @@ namespace PirateLegends.UI
                 var session = PirateSessionManager.Instance;
                 if (session != null && session.IsMultiplayer && session.IsConnected && selectedIndex >= 0 && selectedIndex < characters.Length && characters[selectedIndex].prefab)
                 {
-                    var netChar = session.SpawnLocalCharacter(characters[selectedIndex].prefab, destPos, destRot);
+                    // Stagger crew spawn slightly side-by-side so teammates never overlap on the dock!
+                    int slot = session.LocalPlayerSlotIndex;
+                    Vector3 staggeredPos = destPos + new Vector3((slot - 1.5f) * 2.2f, 0f, 0f);
+                    var netChar = session.SpawnLocalCharacter(characters[selectedIndex].prefab, staggeredPos, destRot);
                     if (netChar != null)
                     {
+                        destPos = staggeredPos;
                         current.SetActive(false);
                         Destroy(current);
                         current = netChar;

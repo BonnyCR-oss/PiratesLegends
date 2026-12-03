@@ -34,7 +34,14 @@ namespace PirateLegends.Ships
         private float throttle, speed, wheelAngle;
 
         public bool IsSteering { get; private set; }
-        public bool CanTakeHelm => player.RidingShip == this
+        public bool NetworkControlled { get; set; }
+        public bool IsHelmBlockedByRemote { get; set; }
+        public string RemoteDriverName { get; set; }
+        public System.Action<bool> OnLocalHelmToggleRequest;
+        public bool CanTakeHelm => player && player.RidingShip == this
+            && !IsHelmBlockedByRemote
+            && (wheel.position - (player.transform.position + Vector3.up)).sqrMagnitude < 4f;
+        public bool IsNearWheel => player && player.RidingShip == this
             && (wheel.position - (player.transform.position + Vector3.up)).sqrMagnitude < 4f;
         public float Speed => speed;
         public float MaxForwardSpeed => forwardSpeed;
@@ -115,11 +122,47 @@ namespace PirateLegends.Ships
         public Vector3 DeckRelativePosition(Vector3 worldPoint) => transform.InverseTransformPoint(worldPoint);
         public Vector3 DeckWorldPosition(Vector3 localPoint) => transform.TransformPoint(localPoint);
 
-private void Update()
+        public void ApplyNetworkTransform(Vector3 netPos, Quaternion netRot, float netSpeed)
         {
+            if (IsSteering) return;
+            previousWorldToLocal = transform.worldToLocalMatrix;
+            Quaternion oldHeading = heading;
+            Vector3 flatFwd = Vector3.ProjectOnPlane(netRot * Vector3.forward, Vector3.up);
+            if (flatFwd.sqrMagnitude > 0.001f)
+                heading = Quaternion.LookRotation(flatFwd.normalized, Vector3.up);
+            speed = netSpeed;
+            Vector3 nextPos = Vector3.Lerp(transform.position, netPos, Mathf.Clamp01(Time.deltaTime * 14f));
+            Quaternion nextRot = Quaternion.Slerp(transform.rotation, netRot, Mathf.Clamp01(Time.deltaTime * 14f));
+            if ((transform.position - netPos).sqrMagnitude > 400f) { nextPos = netPos; nextRot = netRot; }
+            transform.SetPositionAndRotation(nextPos, nextRot);
+            RotationDelta = heading * Quaternion.Inverse(oldHeading);
+            Physics.SyncTransforms();
+        }
+
+        public void SetRemoteSteeringGranted(bool granted)
+        {
+            if (granted)
+            {
+                IsSteering = true;
+                if (player) player.SteeringLocked = true;
+                if (input) input.ConsumeJump(float.PositiveInfinity);
+            }
+            else
+            {
+                ReleaseHelm();
+            }
+        }
+
+        private void Update()
+        {
+            if (!player || !input) return;
             previousWorldToLocal = transform.worldToLocalMatrix;
             RotationDelta = Quaternion.identity;
-            if (IsSteering && player.RidingShip != this) ReleaseHelm();
+            if (IsSteering && player.RidingShip != this)
+            {
+                ReleaseHelm();
+                OnLocalHelmToggleRequest?.Invoke(false);
+            }
 
             bool canUseHelm = IsSteering || CanTakeHelm;
             bool canUseDoors = CanUseCabinDoors;
@@ -130,7 +173,15 @@ private void Update()
             {
                 if (canUseHelm)
                 {
-                    if (IsSteering) ReleaseHelm();
+                    if (IsSteering)
+                    {
+                        ReleaseHelm();
+                        OnLocalHelmToggleRequest?.Invoke(false);
+                    }
+                    else if (NetworkControlled && OnLocalHelmToggleRequest != null)
+                    {
+                        OnLocalHelmToggleRequest.Invoke(true);
+                    }
                     else
                     {
                         IsSteering = true;
@@ -143,6 +194,12 @@ private void Update()
             }
 
             float dt = Time.deltaTime;
+            if (NetworkControlled && !IsSteering)
+            {
+                AnimateCabinDoors(dt);
+                if (transferPoint) player.TransferTo(transferPoint.position);
+                return;
+            }
             float steering = IsSteering ? input.Move.x : 0f;
             if (IsSteering)
             {

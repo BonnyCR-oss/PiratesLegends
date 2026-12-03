@@ -23,18 +23,45 @@ namespace PirateLegends.Multiplayer
         [Networked] public float MaxHealth { get; set; }
         [Networked] private Vector3 NetPosition { get; set; }
         [Networked] private float NetYaw { get; set; }
+        [Networked] private float NetSpeed { get; set; }
+        [Networked] private NetworkBool NetGrounded { get; set; }
+        [Networked] private int NetAnimStateHash { get; set; }
+        [Networked] private int NetAnimCounter { get; set; }
 
         public bool IsAlive => Object == null || !Object.IsValid ? true : CurrentHealth > 0f;
         public static PirateNetworkPlayer Local { get; private set; }
 
         private GUIStyle nameStyle;
         private Material cachedAuraMat, cachedSparkMat, cachedSmokeMat;
+        private Animator anim;
+        private int lastLocalStateHash;
+        private float lastLocalNormTime;
+        private int lastRemoteStateHash;
+        private int lastRemoteCounter;
+        private bool hasSpeedParam, hasGroundedParam;
+
+        private static readonly int SpeedParam = Animator.StringToHash("Speed");
+        private static readonly int GroundedParam = Animator.StringToHash("Grounded");
+        private static readonly int LocomotionHash = Animator.StringToHash("Base Layer.Locomotion");
+        private static readonly int IdleHash = Animator.StringToHash("Base Layer.Idle");
+        private static readonly int JumpHash = Animator.StringToHash("Base Layer.Jump");
+        private static readonly int SwimHash = Animator.StringToHash("Base Layer.Swim");
 
         public void SetElement(PirateElement elem) => element = elem;
 
         public override void Spawned()
         {
             CacheVfxMaterials();
+            anim = GetComponentInChildren<Animator>(true);
+            if (anim)
+            {
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                foreach (var p in anim.parameters)
+                {
+                    if (p.nameHash == SpeedParam) hasSpeedParam = true;
+                    else if (p.nameHash == GroundedParam) hasGroundedParam = true;
+                }
+            }
 
             if (Object.HasStateAuthority)
             {
@@ -112,6 +139,33 @@ namespace PirateLegends.Multiplayer
             {
                 NetPosition = transform.position;
                 NetYaw = transform.eulerAngles.y;
+
+                if (anim)
+                {
+                    if (hasSpeedParam) NetSpeed = anim.GetFloat(SpeedParam);
+                    if (hasGroundedParam) NetGrounded = anim.GetBool(GroundedParam);
+
+                    var st = anim.IsInTransition(0) ? anim.GetNextAnimatorStateInfo(0) : anim.GetCurrentAnimatorStateInfo(0);
+                    int h = st.fullPathHash;
+                    float nt = st.normalizedTime;
+                    bool isRestart = (h == lastLocalStateHash && nt < lastLocalNormTime - 0.15f && nt < 0.25f);
+
+                    if (h != lastLocalStateHash || isRestart)
+                    {
+                        lastLocalStateHash = h;
+                        NetAnimStateHash = h;
+                        NetAnimCounter++;
+
+                        // Broadcast elemental attack/ability VFX automatically when entering any non-locomotion combat state!
+                        bool isLocomotion = h == LocomotionHash || h == IdleHash || h == JumpHash || h == SwimHash || st.IsName("Locomotion") || st.IsName("Idle") || st.IsName("Walk") || st.IsName("Run") || st.IsName("Jump") || st.IsName("Fall") || st.IsName("Swim");
+                        if (!isLocomotion)
+                        {
+                            Vector3 fxPos = transform.position + Vector3.up * 1.15f + transform.forward * 0.7f;
+                            RPC_PlaySlashVfx(fxPos, transform.forward, transform.right, (int)element, NetAnimCounter % 3);
+                        }
+                    }
+                    lastLocalNormTime = nt;
+                }
             }
         }
 
@@ -128,6 +182,21 @@ namespace PirateLegends.Multiplayer
 
             Quaternion targetRot = Quaternion.Euler(0f, NetYaw, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Mathf.Clamp01(Time.deltaTime * 16f));
+
+            // Sync remote Animator parameters & exact attack/ability states!
+            if (anim)
+            {
+                if (hasSpeedParam) anim.SetFloat(SpeedParam, NetSpeed, 0.08f, Time.deltaTime);
+                if (hasGroundedParam) anim.SetBool(GroundedParam, NetGrounded);
+
+                if (NetAnimStateHash != 0 && (NetAnimStateHash != lastRemoteStateHash || NetAnimCounter != lastRemoteCounter))
+                {
+                    lastRemoteStateHash = NetAnimStateHash;
+                    lastRemoteCounter = NetAnimCounter;
+                    if (anim.HasState(0, NetAnimStateHash))
+                        anim.CrossFadeInFixedTime(NetAnimStateHash, 0.08f, 0, 0f);
+                }
+            }
         }
 
         private void DisableIfPresent<T>() where T : UnityEngine.Behaviour

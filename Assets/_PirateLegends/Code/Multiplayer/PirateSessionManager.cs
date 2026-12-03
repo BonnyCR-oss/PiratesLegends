@@ -11,10 +11,10 @@ namespace PirateLegends.Multiplayer
 {
     /// <summary>
     /// Persistent Game Session & Photon Fusion 2 (Shared Mode) Manager across scenes:
-    /// SCN_OpeningCinematic -> SCN_InterfaceTest (Main Menu) -> SCN_Archipelago_Prototype (Gameplay).
-    /// - Handles Solo and Multiplayer (Photon Fusion 2 Shared Mode with 6-char room codes).
-    /// - Spawns/despawns the local player's chosen elemental pirate prefab over the network.
-    /// - Renders a sleek top-left session badge + quick Return-to-Menu / Copy-Code controls when cursor is free.
+    /// SCN_OpeningCinematic -> SCN_InterfaceTest (Main Menu + Co-Op Waiting Room Lobby) -> SCN_Archipelago_Prototype.
+    /// - Manages Pre-Match Waiting Room (character pick, Ready toggle, Host-only Start Match).
+    /// - Spawns PF_PirateWorldSync (Weather + Exclusive Ship Helm sync) once on Archipelago load.
+    /// - Spawns/despawns each player's chosen elemental pirate prefab over the network.
     /// </summary>
     public sealed class PirateSessionManager : MonoBehaviour, INetworkRunnerCallbacks
     {
@@ -25,14 +25,20 @@ namespace PirateLegends.Multiplayer
         public static string LocalPlayerName { get; set; } = "Pirata";
 
         public bool IsMultiplayer { get; private set; }
+        public bool IsRoomCreator { get; private set; }
+        public bool InWaitingRoom { get; private set; }
+        public bool HasLobbySelection { get; private set; }
+        public int SelectedCharacterIndex { get; set; }
         public string RoomCode { get; private set; } = "";
         public bool IsConnecting { get; private set; }
         public bool IsConnected => runner != null && runner.IsRunning;
         public string ConnectionStatus { get; private set; } = "Modo Solitario";
+        public int LocalPlayerSlotIndex => runner != null && runner.IsRunning ? Mathf.Abs(runner.LocalPlayer.RawEncoded) % 4 : 0;
 
         private NetworkRunner runner;
         private NetworkObject localSpawnedObject;
-        private bool pendingConnectOnArchipelago;
+        private NetworkObject localLobbyPlayerObj;
+        private bool matchTransitionStarted;
         private string copyFeedback;
         private float copyFeedbackUntil;
 
@@ -75,28 +81,70 @@ namespace PirateLegends.Multiplayer
         {
             await ShutdownRunnerAsync();
             IsMultiplayer = false;
+            IsRoomCreator = false;
+            InWaitingRoom = false;
+            HasLobbySelection = false;
             RoomCode = string.Empty;
-            pendingConnectOnArchipelago = false;
             ConnectionStatus = "Modo Solitario";
+            PirateCoopLobbyUI.Hide();
             PirateSceneTransition.TransitionToScene(ArchipelagoSceneName, "ZARPANDO AL ARCHIPIÉLAGO");
         }
 
-        public async void BeginMultiplayerMatch(string roomCode)
+        /// <summary>
+        /// Opens the Pre-Match AAA Co-Op Waiting Room Lobby right inside SCN_InterfaceTest
+        /// and connects to Photon Fusion 2 Shared Mode room PL_<roomCode>.
+        /// </summary>
+        public async void OpenCoopWaitingRoom(string roomCode, bool isCreator)
         {
             await ShutdownRunnerAsync();
             IsMultiplayer = true;
+            IsRoomCreator = isCreator;
+            InWaitingRoom = true;
+            HasLobbySelection = false;
+            matchTransitionStarted = false;
             RoomCode = string.IsNullOrWhiteSpace(roomCode) ? "PIRATA" : roomCode.Trim().ToUpperInvariant();
-            pendingConnectOnArchipelago = true;
-            ConnectionStatus = $"Conectando a sala {RoomCode}...";
-            PirateSceneTransition.TransitionToScene(ArchipelagoSceneName, $"CONECTANDO A SALA {RoomCode}");
+            ConnectionStatus = $"Conectando a sala {RoomCode} (Photon Fusion 2)...";
+
+            PirateCoopLobbyUI.Show();
+            await ConnectFusionSharedAsync(RoomCode);
+        }
+
+        public async void LeaveWaitingRoom()
+        {
+            InWaitingRoom = false;
+            HasLobbySelection = false;
+            PirateCoopLobbyUI.Hide();
+            await ShutdownRunnerAsync();
+            IsMultiplayer = false;
+            IsRoomCreator = false;
+            RoomCode = string.Empty;
+            ConnectionStatus = "Menú Principal";
+        }
+
+        /// <summary>
+        /// Called on ALL connected clients via RPC when the Host clicks "INICIAR PARTIDA" in the waiting room!
+        /// </summary>
+        public void OnLobbyStartMatchReceived()
+        {
+            if (matchTransitionStarted) return;
+            matchTransitionStarted = true;
+            if (PirateLobbyPlayer.Local != null)
+                SelectedCharacterIndex = PirateLobbyPlayer.Local.SelectedCharacter;
+            HasLobbySelection = true;
+            InWaitingRoom = false;
+            PirateCoopLobbyUI.Hide();
+            PirateSceneTransition.TransitionToScene(ArchipelagoSceneName, $"ZARPANDO EN TRIPULACIÓN · SALA {RoomCode}");
         }
 
         public async void ReturnToMainMenu()
         {
+            InWaitingRoom = false;
+            HasLobbySelection = false;
+            PirateCoopLobbyUI.Hide();
             await ShutdownRunnerAsync();
             IsMultiplayer = false;
+            IsRoomCreator = false;
             RoomCode = string.Empty;
-            pendingConnectOnArchipelago = false;
             ConnectionStatus = "Menú Principal";
             Time.timeScale = 1f;
             Cursor.lockState = CursorLockMode.None;
@@ -106,10 +154,22 @@ namespace PirateLegends.Multiplayer
 
         private void OnUnitySceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == ArchipelagoSceneName && IsMultiplayer && pendingConnectOnArchipelago)
+            if (scene.name == ArchipelagoSceneName && IsMultiplayer && IsConnected)
             {
-                pendingConnectOnArchipelago = false;
-                _ = ConnectFusionSharedAsync(RoomCode);
+                // Clean up waiting room lobby player object now that we are entering the world
+                if (localLobbyPlayerObj != null)
+                {
+                    try { runner.Despawn(localLobbyPlayerObj); } catch { }
+                    localLobbyPlayerObj = null;
+                }
+
+                // Shared Mode MasterClient spawns the single World & Ship Synchronizer (Weather + Exclusive Helm!)
+                if (runner.IsSharedModeMasterClient && PirateWorldNetworkSync.Instance == null)
+                {
+                    var worldSyncPrefab = Resources.Load<GameObject>("Multiplayer/PF_PirateWorldSync");
+                    if (worldSyncPrefab != null)
+                        runner.Spawn(worldSyncPrefab, Vector3.zero, Quaternion.identity);
+                }
             }
         }
 
@@ -133,7 +193,7 @@ namespace PirateLegends.Multiplayer
             {
                 GameMode = GameMode.Shared,
                 SessionName = "PL_" + code,
-                Scene = SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex),
+                PlayerCount = 4,
                 SceneManager = sceneMgr
             };
 
@@ -154,12 +214,20 @@ namespace PirateLegends.Multiplayer
             IsConnecting = false;
             if (res.Ok)
             {
-                ConnectionStatus = $"Conectado · Sala {code}";
-                Debug.Log($"[PirateSessionManager] Connected to Photon Fusion 2 Shared Mode room PL_{code}!");
+                // If we are the first player in the room (MasterClient), guarantee we have Captain/Host rights!
+                if (runner.IsSharedModeMasterClient) IsRoomCreator = true;
+                ConnectionStatus = $"Conectado · Sala {code} · Esperando tripulación";
+
+                var lobbyPrefab = Resources.Load<GameObject>("Multiplayer/PF_PirateLobbyPlayer");
+                if (lobbyPrefab != null && InWaitingRoom)
+                {
+                    localLobbyPlayerObj = runner.Spawn(lobbyPrefab, Vector3.zero, Quaternion.identity, runner.LocalPlayer);
+                }
+                Debug.Log($"[PirateSessionManager] Connected to Photon Fusion 2 Shared Mode room PL_{code} (Host={IsRoomCreator})!");
             }
             else
             {
-                ConnectionStatus = $"Sin conexión ({res.ShutdownReason}) · Modo local";
+                ConnectionStatus = $"Error al conectar ({res.ShutdownReason}). Verifica tu conexión.";
                 Debug.LogWarning($"[PirateSessionManager] Fusion StartGame failed: {res.ShutdownReason}");
                 await ShutdownRunnerAsync();
             }
@@ -168,6 +236,12 @@ namespace PirateLegends.Multiplayer
         public async Task ShutdownRunnerAsync()
         {
             DespawnLocalCharacter();
+            if (localLobbyPlayerObj != null && runner != null && runner.IsRunning)
+            {
+                try { runner.Despawn(localLobbyPlayerObj); } catch { }
+            }
+            localLobbyPlayerObj = null;
+
             if (runner != null)
             {
                 var r = runner;
@@ -178,17 +252,12 @@ namespace PirateLegends.Multiplayer
             IsConnecting = false;
         }
 
-        /// <summary>
-        /// Spawns (or replaces) the local player's elemental pirate prefab over Photon Fusion 2.
-        /// Returns the spawned GameObject, or null if not connected yet.
-        /// </summary>
         public GameObject SpawnLocalCharacter(GameObject prefab, Vector3 position, Quaternion rotation)
         {
             if (!IsMultiplayer || runner == null || !runner.IsRunning || !prefab)
                 return null;
 
             DespawnLocalCharacter();
-
             var netObj = runner.Spawn(prefab, position, rotation, runner.LocalPlayer);
             localSpawnedObject = netObj;
             return netObj != null ? netObj.gameObject : null;
@@ -204,13 +273,12 @@ namespace PirateLegends.Multiplayer
         }
 
         // =====================================================================
-        // COMPACT SESSION HUD & RETURN-TO-MENU OVERLAY IN ARCHIPELAGO
+        // COMPACT SESSION BADGE IN ARCHIPELAGO (NO OLD PROTOTYPE HELP BOXES!)
         // =====================================================================
         private void OnGUI()
         {
             if (SceneManager.GetActiveScene().name != ArchipelagoSceneName) return;
 
-            // Top-left compact badge showing Multiplayer room status (or solo Menu button when selector is open)
             var selector = FindAnyObjectByType<TestCharacterSelector>();
             bool menuVisible = selector != null && selector.MenuVisible;
 
@@ -229,7 +297,7 @@ namespace PirateLegends.Multiplayer
                     : $"CO-OP PHOTON  ·  {ConnectionStatus}";
 
                 var prevCol = GUI.color;
-                GUI.color = new Color(0.05f, 0.08f, 0.14f, 0.88f);
+                GUI.color = new Color(0.05f, 0.08f, 0.14f, 0.86f);
                 GUI.DrawTexture(new Rect(18f, 16f, 445f, 34f), Texture2D.whiteTexture);
                 GUI.color = new Color(0.95f, 0.82f, 0.44f, 0.9f);
                 GUI.DrawTexture(new Rect(18f, 48f, 445f, 2f), Texture2D.whiteTexture);
@@ -270,13 +338,18 @@ namespace PirateLegends.Multiplayer
         // INetworkRunnerCallbacks
         // =====================================================================
         public void OnPlayerJoined(NetworkRunner r, PlayerRef player) { }
-        public void OnPlayerLeft(NetworkRunner r, PlayerRef player) { }
+        public void OnPlayerLeft(NetworkRunner r, PlayerRef player)
+        {
+            if (PirateWorldNetworkSync.Instance != null)
+                PirateWorldNetworkSync.Instance.OnRemotePlayerLeft(player);
+        }
         public void OnInput(NetworkRunner r, NetworkInput input) { }
         public void OnInputMissing(NetworkRunner r, PlayerRef player, NetworkInput input) { }
         public void OnShutdown(NetworkRunner r, ShutdownReason shutdownReason)
         {
             IsConnecting = false;
             localSpawnedObject = null;
+            localLobbyPlayerObj = null;
         }
         public void OnConnectedToServer(NetworkRunner r) { }
         public void OnDisconnectedFromServer(NetworkRunner r, NetDisconnectReason reason) { }

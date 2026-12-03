@@ -66,6 +66,16 @@ namespace PirateLegends.World
         public float Hour => hour;
         public float LightningFlash => lightningFlash;
         public IslandWeatherPreset InitialPreset => initialPreset;
+        public int WeatherKindInt => (int)weatherKind;
+        public bool NetworkControlled { get; set; }
+
+        public void ApplyNetworkWeather(float netHour, int netKind, float netStorm, float netCloud)
+        {
+            hour = netHour;
+            weatherKind = (IslandWeatherKind)Mathf.Clamp(netKind, 0, 2);
+            storm = Mathf.Lerp(storm, netStorm, Mathf.Clamp01(Time.deltaTime * 4f));
+            cloudCoverage = Mathf.Lerp(cloudCoverage, netCloud, Mathf.Clamp01(Time.deltaTime * 4f));
+        }
 
         public void BindPlayer(PlayerInputReader selectedInput, Transform selectedPlayer)
         { input = selectedInput; player = selectedPlayer; }
