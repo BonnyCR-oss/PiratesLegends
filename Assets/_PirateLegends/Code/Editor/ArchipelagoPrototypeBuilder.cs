@@ -1920,10 +1920,10 @@ public static class ArchipelagoPrototypeBuilder
 
                 // EXACTAMENTE 4 enemigos (uno de cada uno) justo en la entrada de Isla Forjafuego (Avenida de Fuego)
                 // para verlos de inmediato con sus animaciones y VFX al llegar a la isla!
-                var ffMinion = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/ForjafuegoMinion/PF_ForjafuegoMinion.prefab");
-                var ffShaco  = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/ForjafuegoShaco/PF_ForjafuegoShaco.prefab");
-                var ffShen   = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/ForjafuegoShen/PF_ForjafuegoShen.prefab");
-                var ffAatrox = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/ForjafuegoAatrox/PF_ForjafuegoAatrox.prefab");
+                var ffMinion = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/Normal/ForjafuegoMinion/PF_ForjafuegoMinion.prefab");
+                var ffShaco  = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/Bosses/ForjafuegoShaco/PF_ForjafuegoShaco.prefab");
+                var ffShen   = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/Bosses/ForjafuegoShen/PF_ForjafuegoShen.prefab");
+                var ffAatrox = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_PirateLegends/Art/Characters/Enemies/Bosses/ForjafuegoAatrox/PF_ForjafuegoAatrox.prefab");
 
                 (GameObject prefab, string label, float x, float z, float yaw)[] showcaseFour =
                 {

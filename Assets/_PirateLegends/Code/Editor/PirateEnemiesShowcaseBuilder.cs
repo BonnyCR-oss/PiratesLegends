@@ -17,7 +17,7 @@ namespace PirateLegends.Editor
     /// </summary>
     public static class PirateEnemiesShowcaseBuilder
     {
-        private const string EnemiesRoot = "Assets/_PirateLegends/Art/Characters/Enemies";
+        private const string EnemiesRoot = "Assets/_PirateLegends/Art/Characters/Enemies/Normal";
         private const string ScenePath = "Assets/_PirateLegends/Scenes/Tests/SCN_PirateEnemies_Showcase.unity";
 
         private static readonly (string name, bool isFemale, float targetHeight)[] Enemies =

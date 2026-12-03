@@ -191,10 +191,11 @@ namespace PirateLegends.EditorTools
             var fadeGrp = fadeGo.GetComponent<CanvasGroup>();
             fadeGrp.alpha = 1f; fadeGrp.blocksRaycasts = false;
 
-            // Load Art & Audio Assets
+            // Load Art & Audio Assets (Act 2 uses the official Darius Vhal AAA Splash Art!)
             var lagoonSpr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/UI/T_Menu_TropicalLagoon.png");
             var mapSpr    = AssetDatabase.LoadAssetAtPath<Sprite>(MapArtDir + "/MAP_Archipelago_Epic.png");
-            var stormSpr  = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/UI/T_Menu_StormSea.png");
+            var stormSpr  = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/Characters/Enemies/Bosses/Boss_DariusVhal_Normal/SPLASH_DariusVhal.png")
+                         ?? AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/UI/T_Menu_StormSea.png");
             var harborSpr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/UI/T_Menu_LanternHarbor.png");
             var elemBgs = new[]
             {

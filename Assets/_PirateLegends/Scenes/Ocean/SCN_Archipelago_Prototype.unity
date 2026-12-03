@@ -76688,7 +76688,6 @@ Transform:
   - {fileID: 2041809220}
   - {fileID: 2127008681}
   - {fileID: 419592685}
-  - {fileID: 225922682}
   - {fileID: 1559715855}
   - {fileID: 345577396}
   - {fileID: 1712631168}
@@ -100402,43 +100401,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 462941239239925163, guid: e0662e953ac5ac351bf7483ae120af36, type: 3}
   m_PrefabInstance: {fileID: 223797772}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &225922681
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 225922682}
-  m_Layer: 0
-  m_Name: Guarnicion_Isla_Naufrago
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &225922682
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 225922681}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1227516501}
-  - {fileID: 430409996}
-  - {fileID: 338884568}
-  - {fileID: 1687160233}
-  - {fileID: 2145901143}
-  - {fileID: 1163286400}
-  m_Father: {fileID: 177105007}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &226998520
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -152449,68 +152411,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 338394926}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1001 &338884567
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 225922682}
-    m_Modifications:
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -14
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 11.675274
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -12
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.57357645
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.819152
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8915424361058172136, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_Name
-      value: Pirata_Espadachin_3
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
---- !u!4 &338884568 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-  m_PrefabInstance: {fileID: 338884567}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &340453086
 GameObject:
   m_ObjectHideFlags: 0
@@ -184024,68 +183924,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -6388685248151842707, guid: b5507cb04146a4fc78b8dea09e561184, type: 3}
---- !u!1001 &430409995
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 225922682}
-    m_Modifications:
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 14
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 8.591101
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -38
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.3007058
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.95371693
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6869433398183765099, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_Name
-      value: Pirata_Luchador_2
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
---- !u!4 &430409996 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-  m_PrefabInstance: {fileID: 430409995}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &430754845
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -518910,37 +518748,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8289251904272156637, guid: b134ebdb1e10b7ea0afb9c3a2dfe06a3, type: 3}
   m_PrefabInstance: {fileID: 1163138917}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1163286399
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1163286400}
-  m_Layer: 0
-  m_Name: Punto_Recluta_Recluta_Espadachin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1163286400
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1163286399}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 22, y: 9.6360855, z: -31}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 225922682}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1164516901
 GameObject:
   m_ObjectHideFlags: 0
@@ -554588,68 +554395,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -6388685248151842707, guid: b5507cb04146a4fc78b8dea09e561184, type: 3}
---- !u!1001 &1227516500
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 225922682}
-    m_Modifications:
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -9
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 9.890007
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -31
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8915424361058172136, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-      propertyPath: m_Name
-      value: Pirata_Espadachin_1
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
---- !u!4 &1227516501 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6692616670272852545, guid: ef1150ff2fba3ceb1b598c147c7bb0fd, type: 3}
-  m_PrefabInstance: {fileID: 1227516500}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1229307702
 GameObject:
   m_ObjectHideFlags: 0
@@ -778175,68 +777920,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8506532795515902054, guid: 4bf223311a335a8d3b02f181d1eede79, type: 3}
---- !u!1001 &1687160232
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 225922682}
-    m_Modifications:
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 9.729841
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -24
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.7933533
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0.6087614
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6869433398183765099, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-      propertyPath: m_Name
-      value: Pirata_Luchador_4
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
---- !u!4 &1687160233 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2052649812028730565, guid: d8a27cd1fe97ce3909d049961af0aed2, type: 3}
-  m_PrefabInstance: {fileID: 1687160232}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1687519460
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1026166,37 +1025849,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7fbaf84861f2654f6a0ec8417dfc4fcf, type: 3}
   m_PrefabInstance: {fileID: 2144653982}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2145901142
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2145901143}
-  m_Layer: 0
-  m_Name: Aparicion_Jefe_Capitan_Naufrago
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2145901143
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2145901142}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16, y: 25.23079, z: 18}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 225922682}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2145973592
 PrefabInstance:
   m_ObjectHideFlags: 0
