@@ -44,6 +44,7 @@ namespace PirateLegends.Ships
         public bool IsNearWheel => player && player.RidingShip == this
             && (wheel.position - (player.transform.position + Vector3.up)).sqrMagnitude < 4f;
         public float Speed => speed;
+        public float WheelAngle => wheelAngle;
         public float MaxForwardSpeed => forwardSpeed;
         public float NormalizedTurnRate => Mathf.Clamp(turnRate / Mathf.Max(1f, turnSpeed), -1f, 1f);
         private Transform ActiveDockBoardingPoint
@@ -122,20 +123,33 @@ namespace PirateLegends.Ships
         public Vector3 DeckRelativePosition(Vector3 worldPoint) => transform.InverseTransformPoint(worldPoint);
         public Vector3 DeckWorldPosition(Vector3 localPoint) => transform.TransformPoint(localPoint);
 
-        public void ApplyNetworkTransform(Vector3 netPos, Quaternion netRot, float netSpeed)
+        public void ApplyNetworkTransform(Vector3 netPos, Quaternion netRot, float netSpeed, float netWheelAngle)
         {
             if (IsSteering) return;
+            // Guard against uninitialized zero quaternion or origin teleport!
+            float qMag = netRot.x * netRot.x + netRot.y * netRot.y + netRot.z * netRot.z + netRot.w * netRot.w;
+            if (qMag < 0.1f) return;
+            netRot = Quaternion.Normalize(netRot);
+
             previousWorldToLocal = transform.worldToLocalMatrix;
             Quaternion oldHeading = heading;
             Vector3 flatFwd = Vector3.ProjectOnPlane(netRot * Vector3.forward, Vector3.up);
             if (flatFwd.sqrMagnitude > 0.001f)
                 heading = Quaternion.LookRotation(flatFwd.normalized, Vector3.up);
             speed = netSpeed;
-            Vector3 nextPos = Vector3.Lerp(transform.position, netPos, Mathf.Clamp01(Time.deltaTime * 14f));
-            Quaternion nextRot = Quaternion.Slerp(transform.rotation, netRot, Mathf.Clamp01(Time.deltaTime * 14f));
-            if ((transform.position - netPos).sqrMagnitude > 400f) { nextPos = netPos; nextRot = netRot; }
+            wheelAngle = netWheelAngle;
+
+            float lerpT = Mathf.Clamp01(Time.deltaTime * 16f);
+            Vector3 nextPos = (transform.position - netPos).sqrMagnitude > 400f
+                ? netPos
+                : Vector3.Lerp(transform.position, netPos, lerpT);
+            Quaternion nextRot = (transform.position - netPos).sqrMagnitude > 400f
+                ? netRot
+                : Quaternion.Slerp(transform.rotation, netRot, lerpT);
+
             transform.SetPositionAndRotation(nextPos, nextRot);
             RotationDelta = heading * Quaternion.Inverse(oldHeading);
+            if (wheel) wheel.localRotation = wheelRest * Quaternion.AngleAxis(wheelAngle, wheelAxis);
             Physics.SyncTransforms();
         }
 

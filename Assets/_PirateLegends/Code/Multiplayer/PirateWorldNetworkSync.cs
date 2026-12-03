@@ -7,31 +7,34 @@ namespace PirateLegends.Multiplayer
 {
     /// <summary>
     /// Photon Fusion 2 (Shared Mode) World & Ship Synchronizer for SCN_Archipelago_Prototype.
-    /// - Synchronizes OceanWeather (clock hour, weather kind, storm intensity, cloud coverage) across ALL players.
-    /// - Synchronizes La Desobediente's position, rotation, and speed across ALL players.
-    /// - Enforces EXCLUSIVE helm ownership: only ONE player can steer the wheel at a time while all other players
-    ///   can freely board the ship, walk on deck, and ride smoothly along!
+    /// - Uses native Shared Mode StateAuthority transfer when a player takes the ship's helm so there is ZERO RPC spam
+    ///   and 60Hz smooth ship position, rotation, waterline height, and wheel angle sync for ALL players!
+    /// - Only ONE player can steer the helm at a time; all others can freely board, walk on deck, and ride along smoothly.
+    /// - Synchronizes OceanWeather across ALL players.
     /// </summary>
     public sealed class PirateWorldNetworkSync : NetworkBehaviour
     {
         public static PirateWorldNetworkSync Instance { get; private set; }
 
-        // Weather state (authoritatively driven by StateAuthority)
+        // Weather state
         [Networked] public float NetHour { get; set; }
         [Networked] public int NetWeatherKind { get; set; }
         [Networked] public float NetStorm { get; set; }
         [Networked] public float NetCloud { get; set; }
+        [Networked] public NetworkBool WeatherSynced { get; set; }
 
         // Ship state & Exclusive Helm Driver
         [Networked] public Vector3 NetShipPos { get; set; }
         [Networked] public Quaternion NetShipRot { get; set; }
         [Networked] public float NetShipSpeed { get; set; }
+        [Networked] public float NetWheelAngle { get; set; }
+        [Networked] public NetworkBool ShipSynced { get; set; }
         [Networked] public PlayerRef HelmDriver { get; set; }
         [Networked] public NetworkString<_32> HelmDriverName { get; set; }
 
         private OceanWeather weather;
         private PirateShipHelm ship;
-        private bool shipInitialized;
+        private bool pendingTakeAuthority;
 
         public override void Spawned()
         {
@@ -42,20 +45,7 @@ namespace PirateLegends.Multiplayer
             {
                 HelmDriver = PlayerRef.None;
                 HelmDriverName = string.Empty;
-                if (weather)
-                {
-                    NetHour = weather.Hour;
-                    NetWeatherKind = weather.WeatherKindInt;
-                    NetStorm = weather.RainAmount;
-                    NetCloud = weather.CloudAmount;
-                }
-                if (ship)
-                {
-                    NetShipPos = ship.transform.position;
-                    NetShipRot = ship.transform.rotation;
-                    NetShipSpeed = ship.Speed;
-                    shipInitialized = true;
-                }
+                CaptureWeatherAndShip();
             }
         }
 
@@ -83,50 +73,71 @@ namespace PirateLegends.Multiplayer
             }
         }
 
+        private void CaptureWeatherAndShip()
+        {
+            if (weather)
+            {
+                NetHour = weather.Hour;
+                NetWeatherKind = weather.WeatherKindInt;
+                NetStorm = weather.RainAmount;
+                NetCloud = weather.CloudAmount;
+                WeatherSynced = true;
+            }
+            if (ship)
+            {
+                NetShipPos = ship.transform.position;
+                NetShipRot = ship.transform.rotation;
+                NetShipSpeed = ship.Speed;
+                NetWheelAngle = ship.WheelAngle;
+                ShipSynced = true;
+            }
+        }
+
         private void HandleLocalHelmRequest(bool wantsToSteer)
         {
             if (Object == null || !Object.IsValid || Runner == null) return;
-            RPC_RequestHelm(Runner.LocalPlayer, PirateSessionManager.LocalPlayerName, wantsToSteer);
-        }
-
-        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-        private void RPC_RequestHelm(PlayerRef requester, NetworkString<_32> requesterName, NetworkBool wantsToSteer)
-        {
             if (wantsToSteer)
             {
-                if (HelmDriver == PlayerRef.None || HelmDriver == requester)
+                // Reject immediately if another player already holds the wheel
+                if (HelmDriver != PlayerRef.None && HelmDriver != Runner.LocalPlayer)
+                    return;
+
+                if (Object.HasStateAuthority)
                 {
-                    HelmDriver = requester;
-                    HelmDriverName = requesterName;
-                    RPC_NotifyHelmResult(requester, true);
+                    HelmDriver = Runner.LocalPlayer;
+                    HelmDriverName = PirateSessionManager.LocalPlayerName;
+                    ship?.SetRemoteSteeringGranted(true);
                 }
                 else
                 {
-                    RPC_NotifyHelmResult(requester, false);
+                    // Request StateAuthority cleanly in Shared Mode so we drive NetShipPos/NetShipRot natively at 60Hz!
+                    pendingTakeAuthority = true;
+                    Object.RequestStateAuthority();
                 }
             }
-            else if (HelmDriver == requester)
+            else
+            {
+                pendingTakeAuthority = false;
+                if (Object.HasStateAuthority && HelmDriver == Runner.LocalPlayer)
+                {
+                    HelmDriver = PlayerRef.None;
+                    HelmDriverName = string.Empty;
+                }
+                else if (HelmDriver == Runner.LocalPlayer)
+                {
+                    RPC_ReleaseHelm(Runner.LocalPlayer);
+                }
+            }
+        }
+
+        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+        private void RPC_ReleaseHelm(PlayerRef driver)
+        {
+            if (HelmDriver == driver)
             {
                 HelmDriver = PlayerRef.None;
                 HelmDriverName = string.Empty;
             }
-        }
-
-        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
-        private void RPC_NotifyHelmResult(PlayerRef target, NetworkBool granted)
-        {
-            if (Runner == null || target != Runner.LocalPlayer || !ship) return;
-            ship.SetRemoteSteeringGranted(granted);
-        }
-
-        [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-        private void RPC_PushShipState(PlayerRef sender, Vector3 pos, Quaternion rot, float speed)
-        {
-            if (sender != HelmDriver) return;
-            NetShipPos = pos;
-            NetShipRot = rot;
-            NetShipSpeed = speed;
-            shipInitialized = true;
         }
 
         public void OnRemotePlayerLeft(PlayerRef player)
@@ -143,6 +154,18 @@ namespace PirateLegends.Multiplayer
             if (Object == null || !Object.IsValid) return;
             if (!weather || !ship) BindSceneObjects();
 
+            // Complete helm grant the exact tick we receive StateAuthority!
+            if (pendingTakeAuthority && Object.HasStateAuthority)
+            {
+                pendingTakeAuthority = false;
+                if (HelmDriver == PlayerRef.None || HelmDriver == Runner.LocalPlayer)
+                {
+                    HelmDriver = Runner.LocalPlayer;
+                    HelmDriverName = PirateSessionManager.LocalPlayerName;
+                    ship?.SetRemoteSteeringGranted(true);
+                }
+            }
+
             // 1. Weather Sync (StateAuthority -> All Peers)
             if (weather)
             {
@@ -153,8 +176,9 @@ namespace PirateLegends.Multiplayer
                     NetWeatherKind = weather.WeatherKindInt;
                     NetStorm = weather.RainAmount;
                     NetCloud = weather.CloudAmount;
+                    WeatherSynced = true;
                 }
-                else
+                else if (WeatherSynced)
                 {
                     weather.NetworkControlled = true;
                     weather.ApplyNetworkWeather(NetHour, NetWeatherKind, NetStorm, NetCloud);
@@ -171,27 +195,20 @@ namespace PirateLegends.Multiplayer
                 ship.IsHelmBlockedByRemote = remoteIsDriver;
                 ship.RemoteDriverName = HelmDriverName.Value;
 
-                if (localIsDriver && ship.IsSteering)
+                if (Object.HasStateAuthority)
                 {
-                    if (Object.HasStateAuthority)
+                    // If our local player stopped steering, clear HelmDriver
+                    if (localIsDriver && !ship.IsSteering)
                     {
-                        NetShipPos = ship.transform.position;
-                        NetShipRot = ship.transform.rotation;
-                        NetShipSpeed = ship.Speed;
-                        shipInitialized = true;
+                        HelmDriver = PlayerRef.None;
+                        HelmDriverName = string.Empty;
                     }
-                    else
-                    {
-                        RPC_PushShipState(Runner.LocalPlayer, ship.transform.position, ship.transform.rotation, ship.Speed);
-                    }
-                }
-                else if (Object.HasStateAuthority && HelmDriver == PlayerRef.None)
-                {
-                    // Keep moored ship synced from authority when nobody is steering
+                    // Authoritatively publish the ship's true floating position, rotation, speed & wheel angle!
                     NetShipPos = ship.transform.position;
                     NetShipRot = ship.transform.rotation;
                     NetShipSpeed = ship.Speed;
-                    shipInitialized = true;
+                    NetWheelAngle = ship.WheelAngle;
+                    ShipSynced = true;
                 }
             }
         }
@@ -199,10 +216,12 @@ namespace PirateLegends.Multiplayer
         private void Update()
         {
             if (Object == null || !Object.IsValid || !ship) return;
-            bool localIsDriver = Runner != null && HelmDriver == Runner.LocalPlayer;
-            if (!localIsDriver && (shipInitialized || NetShipPos.sqrMagnitude > 0.01f))
+            if (!ShipSynced) return;
+
+            bool localIsDriver = Runner != null && HelmDriver == Runner.LocalPlayer && ship.IsSteering;
+            if (!localIsDriver && !Object.HasStateAuthority)
             {
-                ship.ApplyNetworkTransform(NetShipPos, NetShipRot, NetShipSpeed);
+                ship.ApplyNetworkTransform(NetShipPos, NetShipRot, NetShipSpeed, NetWheelAngle);
             }
         }
     }

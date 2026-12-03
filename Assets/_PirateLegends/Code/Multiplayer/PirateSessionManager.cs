@@ -152,6 +152,22 @@ namespace PirateLegends.Multiplayer
             PirateSceneTransition.TransitionToScene(MainMenuSceneName, "VOLVIENDO AL MENÚ PRINCIPAL");
         }
 
+        private float nextWorldSyncCheck;
+
+        private void Update()
+        {
+            if (IsMultiplayer && IsConnected && runner.IsSharedModeMasterClient
+                && Time.unscaledTime >= nextWorldSyncCheck
+                && SceneManager.GetActiveScene().name == ArchipelagoSceneName
+                && PirateWorldNetworkSync.Instance == null)
+            {
+                nextWorldSyncCheck = Time.unscaledTime + 0.5f;
+                var worldSyncPrefab = Resources.Load<GameObject>("Multiplayer/PF_PirateWorldSync");
+                if (worldSyncPrefab != null)
+                    runner.Spawn(worldSyncPrefab, Vector3.zero, Quaternion.identity);
+            }
+        }
+
         private void OnUnitySceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == ArchipelagoSceneName && IsMultiplayer && IsConnected)

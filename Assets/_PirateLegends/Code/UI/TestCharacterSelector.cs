@@ -375,10 +375,14 @@ namespace PirateLegends.UI
                             : "Clic Izq · Atacar/Disparar   Clic Der · Defensa/Apuntar   Q/Tab · Arma   1/2/3 · Fuego";
                     islandGuide.Configure(destPos, destTerrain, islandShip, islandWeather, abilityKeys);
                 }
-                if (islandShip && dockPoint && !islandShip.IsSteering)
+                bool isMultiplayer = session != null && session.IsMultiplayer;
+                if (!isMultiplayer && islandShip && dockPoint && !islandShip.IsSteering)
                 {
-                    // Place the ship neatly moored right beside the chosen island's pier
-                    islandShip.transform.SetPositionAndRotation(dockPoint.position + new Vector3(7.5f, -dockPoint.position.y, -4.5f), Quaternion.Euler(0f, 180f, 0f));
+                    // Place the ship neatly moored right beside the chosen island's pier (preserving its true waterline height!)
+                    float waterlineY = islandShip.transform.position.y;
+                    islandShip.transform.SetPositionAndRotation(
+                        new Vector3(dockPoint.position.x + 7.5f, waterlineY, dockPoint.position.z - 4.5f),
+                        Quaternion.Euler(0f, 180f, 0f));
                 }
                 orbit.Configure(followTarget,reader,current.transform);
             }
