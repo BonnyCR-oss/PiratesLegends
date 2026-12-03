@@ -1,0 +1,34 @@
+{
+  "bossName": "Boss_DariusVhal_FaseFinal",
+  "sourceGlb": "JefeFinalFaseFinal.glb",
+  "clips": [
+    "Attack1_Fast",
+    "Attack2",
+    "AutoAttack1.anm",
+    "Battle_Idle",
+    "Channel_Loop",
+    "Crit",
+    "Death",
+    "Idle.anm",
+    "Run_Homeguard",
+    "Spell1",
+    "Spell2_Cast.anm",
+    "Spell2_Consume_Shield.anm",
+    "Spell3_Cast.anm",
+    "Spell4",
+    "Taunt",
+    "Walk"
+  ],
+  "materials": [
+    {
+      "materialName": "Mace",
+      "baseTexture": "T_Boss_DariusVhal_FaseFinal_0_Mace.png",
+      "normalTexture": "T_Boss_DariusVhal_FaseFinal_0_Mace_Normal.png"
+    },
+    {
+      "materialName": "Mordekaiser_Skin02_Mat",
+      "baseTexture": "T_Boss_DariusVhal_FaseFinal_1_Mordekaiser_Skin02_Mat.png",
+      "normalTexture": "T_Boss_DariusVhal_FaseFinal_1_Mordekaiser_Skin02_Mat_Normal.png"
+    }
+  ]
+}

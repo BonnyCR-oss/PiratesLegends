@@ -1,0 +1,25 @@
+{
+  "bossName": "Boss_BjornRompehielo",
+  "sourceGlb": "JefeSecundarioEscarcha.glb",
+  "clips": [
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Crit",
+    "Death",
+    "Idle1",
+    "Run",
+    "Spell1",
+    "Spell2",
+    "Spell3",
+    "Spell4",
+    "Taunt"
+  ],
+  "materials": [
+    {
+      "materialName": "MAT_olaf",
+      "baseTexture": "T_Boss_BjornRompehielo_0_MAT_olaf.png",
+      "normalTexture": "T_Boss_BjornRompehielo_0_MAT_olaf_Normal.png"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "bossName": "Boss_VaelorRayoeterno",
+  "sourceGlb": "JefeIslaTormentaria.glb",
+  "clips": [
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Channel",
+    "Crit",
+    "Death",
+    "Idle1",
+    "Run_Homeguard",
+    "Run_Normal",
+    "Spell1",
+    "Spell2",
+    "Spell3",
+    "Spell4_Idle",
+    "Taunt"
+  ],
+  "materials": [
+    {
+      "materialName": "Ryze_Pirate_Mat",
+      "baseTexture": "T_Boss_VaelorRayoeterno_0_Ryze_Pirate_Mat.png",
+      "normalTexture": "T_Boss_VaelorRayoeterno_0_Ryze_Pirate_Mat_Normal.png"
+    }
+  ]
+}

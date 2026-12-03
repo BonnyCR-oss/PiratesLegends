@@ -221,4 +221,99 @@ public static class StarterIslandUpgrade
         settlement=new GameObject("07_Refugio_y_vida_isla").transform;Cabin();Harbor();Nature();Paint();Physics.SyncTransforms();
         AssetDatabase.SaveAssets();EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
     }
+
+    [InitializeOnLoadMethod]
+    static void AutoRepairCorruptedExpandedTerrain()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            const string targetPath = Root + "/Terrain/TD_Alba_Expanded.asset";
+            if (System.IO.File.Exists(targetPath) && AssetDatabase.LoadAssetAtPath<TerrainData>(targetPath) == null)
+            {
+                RepairExpandedTerrain();
+            }
+        };
+    }
+
+    [MenuItem("Tools/Pirate Legends/Reparar TD_Alba_Expanded.asset")]
+    public static void RepairExpandedTerrain()
+    {
+        const string sourcePath = "Assets/_PirateLegends/Art/Environment/Archipelago/Terrain/TD_StarterIsland.asset";
+        const string targetPath = Root + "/Terrain/TD_Alba_Expanded.asset";
+        const string tempPath = Root + "/Terrain/TD_Alba_Expanded_RepairTmp.asset";
+
+        var original = AssetDatabase.LoadAssetAtPath<TerrainData>(sourcePath);
+        if (!original)
+        {
+            Debug.LogError("[StarterIslandUpgrade] No se pudo cargar el terreno base: " + sourcePath);
+            return;
+        }
+
+        var data = UnityEngine.Object.Instantiate(original);
+        data.name = "TD_Alba_Expanded";
+
+        int n = original.heightmapResolution;
+        var h = original.GetHeights(0, 0, n, n);
+        var expanded = new float[n, n];
+        float padHeight = Sample(h, 30 / 1.12f + 128, -70 + 43 / 1.12f + 128);
+        for (int z = 0; z < n; z++)
+        for (int x = 0; x < n; x++)
+        {
+            float wx = x / (float)(n - 1) * 256 - 128, wz = z / (float)(n - 1) * 256 - 128;
+            float sx = wx / Mathf.Lerp(1, 1.12f, Smooth(-82, -52, wz));
+            float sz = wz > -70 ? -70 + (wz + 70) / 1.12f : wz;
+            float y = Sample(h, (sx + 128) / 256 * (n - 1), (sz + 128) / 256 * (n - 1));
+            float pad = Mathf.Sqrt(Mathf.Pow((wx - 30) / 7.5f, 2) + Mathf.Pow((wz + 27) / 8.5f, 2));
+            y = Mathf.Lerp(y, padHeight, 1 - Smooth(.85f, 1.55f, pad));
+            expanded[z, x] = y;
+        }
+        data.SetHeights(0, 0, expanded);
+
+        float terrainPosY = -12f;
+        var albaGo = GameObject.Find("Isla_Alba");
+        var activeTerrain = albaGo ? albaGo.GetComponent<Terrain>() : UnityEngine.Object.FindAnyObjectByType<Terrain>();
+        if (activeTerrain) terrainPosY = activeTerrain.transform.position.y;
+
+        int an = data.alphamapResolution;
+        var a = new float[an, an, data.alphamapLayers];
+        for (int z = 0; z < an; z++)
+        for (int x = 0; x < an; x++)
+        {
+            float u = x / (float)(an - 1), v = z / (float)(an - 1), wx = u * 256 - 128, wz = v * 256 - 128;
+            var p = new Vector2(wx, wz);
+            float y = data.GetInterpolatedHeight(u, v) + terrainPosY;
+            float slope = data.GetSteepness(u, v);
+            float rock = Mathf.Clamp01(Smooth(26, 48, slope) * .85f + Smooth(26, 38, y) * .25f);
+            float route = Mathf.Max(1 - Smooth(1.3f, 2.8f, RoadDistance(p, HarborPath)), (1 - Smooth(.9f, 2.0f, RoadDistance(p, CampPath))) * .86f);
+            float clearing = 1 - Smooth(3.8f, 6.4f, Vector2.Distance(p, new Vector2(-4, -37)));
+            float porch = 1 - Smooth(4, 8, Vector2.Distance(p, new Vector2(30, -31)));
+            float beach = 1 - Smooth(2.4f, 5.7f, y);
+            float sand = Mathf.Max(beach, Mathf.Max(route, Mathf.Max(clearing * .85f, porch * .9f))) * (1 - rock);
+            a[z, x, 0] = sand;
+            a[z, x, 1] = 1 - sand - rock;
+            a[z, x, 2] = rock;
+        }
+        data.SetAlphamaps(0, 0, a);
+
+        if (AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(tempPath) != null)
+            AssetDatabase.DeleteAsset(tempPath);
+
+        AssetDatabase.CreateAsset(data, tempPath);
+        AssetDatabase.SaveAssets();
+
+        // Preserve original .meta GUID by copying the valid binary asset directly over the corrupted file.
+        System.IO.File.Copy(tempPath, targetPath, true);
+        AssetDatabase.DeleteAsset(tempPath);
+        AssetDatabase.ImportAsset(targetPath, ImportAssetOptions.ForceUpdate);
+
+        var repaired = AssetDatabase.LoadAssetAtPath<TerrainData>(targetPath);
+        if (repaired && activeTerrain && activeTerrain.terrainData == null)
+        {
+            activeTerrain.terrainData = repaired;
+            var col = activeTerrain.GetComponent<TerrainCollider>();
+            if (col) col.terrainData = repaired;
+            activeTerrain.Flush();
+        }
+        Debug.Log("[StarterIslandUpgrade] TD_Alba_Expanded.asset reparado correctamente (GUID preservado).");
+    }
 }

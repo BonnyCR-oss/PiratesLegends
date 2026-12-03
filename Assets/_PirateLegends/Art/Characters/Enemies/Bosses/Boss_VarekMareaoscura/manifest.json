@@ -1,0 +1,37 @@
+{
+  "bossName": "Boss_VarekMareaoscura",
+  "sourceGlb": "ManoIzquieraJefeFinal.glb",
+  "clips": [
+    "Attack1",
+    "Attack2",
+    "Channel",
+    "Crit",
+    "Death",
+    "Idle1",
+    "Run_Base",
+    "Run_Haste",
+    "Spell1_Long_Hit",
+    "Spell1_Long_NoMove",
+    "Spell2",
+    "Spell3",
+    "Spell4",
+    "Taunt_Base"
+  ],
+  "materials": [
+    {
+      "materialName": "Pyke_Base_Mat",
+      "baseTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat.png",
+      "normalTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat_Normal.png"
+    },
+    {
+      "materialName": "Pyke_Base_Scroll_Onbody_Mat",
+      "baseTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat.png",
+      "normalTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat_Normal.png"
+    },
+    {
+      "materialName": "Pyke_Base_Weapon_A_Mat",
+      "baseTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat.png",
+      "normalTexture": "T_Boss_VarekMareaoscura_0_Pyke_Base_Mat_Normal.png"
+    }
+  ]
+}

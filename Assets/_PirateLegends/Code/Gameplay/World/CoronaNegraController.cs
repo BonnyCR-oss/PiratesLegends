@@ -70,7 +70,7 @@ namespace PirateLegends.World
             sunLight = RenderSettings.sun;
             if (!sunLight)
             {
-                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                foreach (var l in FindObjectsByType<Light>())
                 {
                     if (l.type == LightType.Directional) { sunLight = l; break; }
                 }
