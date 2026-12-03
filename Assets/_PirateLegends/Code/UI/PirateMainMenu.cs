@@ -1,3 +1,4 @@
+using PirateLegends.Multiplayer;
 using PirateLegends.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -168,23 +169,32 @@ namespace PirateLegends.UI
 
         public void StartSolo()
         {
-            LaunchMatchWithLoading("ZARPANDO HACIA PUERTO NÁUFRAGO", "Preparando La Desobediente y tu poder elemental...");
+            LaunchMatchWithLoading("ZARPANDO HACIA PUERTO NÁUFRAGO", "Preparando La Desobediente y tu poder elemental...", () =>
+            {
+                if (menuMusic) menuMusic.Stop();
+                PirateSessionManager.EnsureInstance().BeginSoloMatch();
+            });
         }
 
         public void Continue()
         {
-            LaunchMatchWithLoading("CONTINUANDO TRAVESÍA PIRATA", "Restaurando islas liberadas, tripulación y chispas...");
+            LaunchMatchWithLoading("CONTINUANDO TRAVESÍA PIRATA", "Restaurando islas liberadas, tripulación y chispas...", () =>
+            {
+                if (menuMusic) menuMusic.Stop();
+                PirateSessionManager.EnsureInstance().BeginSoloMatch();
+            });
         }
 
-        private void LaunchMatchWithLoading(string loadTitle, string loadSubtitle)
+        private void LaunchMatchWithLoading(string loadTitle, string loadSubtitle, System.Action onComplete = null)
         {
+            System.Action action = onComplete ?? ActivateGameplayHud;
             if (loadingScreen)
             {
-                loadingScreen.ShowLoadingThenCallback(loadTitle, loadSubtitle, 2.2f, ActivateGameplayHud);
+                loadingScreen.ShowLoadingThenCallback(loadTitle, loadSubtitle, 1.8f, action);
             }
             else
             {
-                ActivateGameplayHud();
+                action();
             }
         }
 
@@ -218,7 +228,8 @@ namespace PirateLegends.UI
                 characters[i] = alphabet[Random.Range(0, alphabet.Length)];
             teamCode = new string(characters);
             if (teamCodeText) teamCodeText.text = teamCode;
-            if (teamFeedback) teamFeedback.text = "Código de sala generado.";
+            if (joinCode) joinCode.text = teamCode;
+            if (teamFeedback) teamFeedback.text = $"Sala {teamCode} lista · Pulsa 'Zarpar en Sala' para iniciar en Photon Fusion 2.";
         }
 
         public void CopyTeamCode()
@@ -235,13 +246,22 @@ namespace PirateLegends.UI
         public void CheckJoinCode()
         {
             string code = joinCode ? joinCode.text.Trim().ToUpperInvariant() : "";
+            if (string.IsNullOrEmpty(code) && !string.IsNullOrEmpty(teamCode))
+                code = teamCode;
             bool valid = code.Length == 6;
             foreach (char character in code)
                 valid &= "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".IndexOf(character) >= 0;
             if (valid)
-                LaunchMatchWithLoading($"UNIENDO A TRIPULACIÓN · {code}", "Sincronizando con sala cooperativa...");
+            {
+                string finalCode = code;
+                LaunchMatchWithLoading($"UNIENDO A TRIPULACIÓN · {finalCode}", "Conectando sala cooperativa en Photon Fusion 2...", () =>
+                {
+                    if (menuMusic) menuMusic.Stop();
+                    PirateSessionManager.EnsureInstance().BeginMultiplayerMatch(finalCode);
+                });
+            }
             else if (teamFeedback)
-                teamFeedback.text = "Ingresa un código válido de 6 caracteres.";
+                teamFeedback.text = "Ingresa un código válido de 6 caracteres (o genera uno primero).";
         }
 
         public void OpenSettings()

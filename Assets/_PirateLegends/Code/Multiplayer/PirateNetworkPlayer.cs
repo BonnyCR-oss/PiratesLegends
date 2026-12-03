@@ -41,7 +41,9 @@ namespace PirateLegends.Multiplayer
                 Local = this;
                 MaxHealth = 250f;
                 CurrentHealth = 250f;
-                PlayerName = MultiplayerArenaLobby.LocalPlayerName;
+                PlayerName = !string.IsNullOrWhiteSpace(PirateSessionManager.LocalPlayerName)
+                    ? PirateSessionManager.LocalPlayerName
+                    : MultiplayerArenaLobby.LocalPlayerName;
                 NetPosition = transform.position;
                 NetYaw = transform.eulerAngles.y;
 

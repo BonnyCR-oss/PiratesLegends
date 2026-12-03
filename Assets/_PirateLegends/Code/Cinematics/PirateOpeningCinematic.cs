@@ -154,8 +154,35 @@ namespace PirateLegends.Cinematics
 
         private void Start()
         {
+            Align3DHeroesToAltarFloor();
             if (overrideVideo != null) { StartCoroutine(CoPlayVideoOverride()); return; }
             StartCoroutine(CoPlayAAACinematic());
+        }
+
+        private void Align3DHeroesToAltarFloor()
+        {
+            if (!heroStageRoot) return;
+            foreach (Transform child in heroStageRoot)
+            {
+                if (!child.name.StartsWith("PF_Player_")) continue;
+                var anim = child.GetComponentInChildren<Animator>(true);
+                if (anim && anim.isHuman)
+                {
+                    // Evaluate one frame of the idle animation so foot bones are in their true Play Mode pose
+                    anim.Update(0.05f);
+                    var lf = anim.GetBoneTransform(HumanBodyBones.LeftFoot);
+                    var rf = anim.GetBoneTransform(HumanBodyBones.RightFoot);
+                    var lt = anim.GetBoneTransform(HumanBodyBones.LeftToes);
+                    var rt = anim.GetBoneTransform(HumanBodyBones.RightToes);
+                    if (lf && rf)
+                    {
+                        float soleY = (lt && rt)
+                            ? Mathf.Min(lt.position.y, rt.position.y) - 0.03f
+                            : Mathf.Min(lf.position.y, rf.position.y) - 0.10f;
+                        child.position += Vector3.up * (0.03f - soleY);
+                    }
+                }
+            }
         }
 
         private void Update()

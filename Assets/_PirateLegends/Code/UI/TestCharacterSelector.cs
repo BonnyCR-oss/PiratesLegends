@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using PirateLegends.CameraSystem;
+using PirateLegends.Multiplayer;
 using PirateLegends.Player;
 using PirateLegends.World;
 using PirateLegends.Ships;
@@ -305,7 +306,48 @@ namespace PirateLegends.UI
             if (islandMode && spawnPoint)
             {
                 TryResolveIslandSpawn(selectedIslandIndex, out var destPos, out var destRot, out var destTerrain, out var dockPoint);
-                fireMotor.TransferTo(destPos);
+
+                // If playing Co-Op Multiplayer via Photon Fusion 2, replace the local preview with a networked character!
+                var session = PirateSessionManager.Instance;
+                if (session != null && session.IsMultiplayer && session.IsConnected && selectedIndex >= 0 && selectedIndex < characters.Length && characters[selectedIndex].prefab)
+                {
+                    var netChar = session.SpawnLocalCharacter(characters[selectedIndex].prefab, destPos, destRot);
+                    if (netChar != null)
+                    {
+                        current.SetActive(false);
+                        Destroy(current);
+                        current = netChar;
+                        fireMotor = current.GetComponent<PlayerLocomotion>();
+                        reader = current.GetComponent<PlayerInputReader>();
+                        if (!reader) reader = current.AddComponent<PlayerInputReader>();
+                        if (fireMotor)
+                        {
+                            fireMotor.CameraTransform = testCamera.transform;
+                            fireMotor.Water = islandWeather;
+                        }
+                        if (islandWeather) islandWeather.BindPlayer(reader, current.transform);
+                        if (islandShip && fireMotor) islandShip.BindPlayer(fireMotor);
+                        simulatedClothes = current.GetComponentsInChildren<Cloth>();
+                        var effects = new List<Behaviour>();
+                        foreach (var behaviour in current.GetComponentsInChildren<MonoBehaviour>())
+                            if (behaviour.enabled && (behaviour is FireAbility || behaviour is FireBasicAttack || behaviour is ElementalBasicAttack || behaviour is LightningAbilities || behaviour is FireMotionVfx || behaviour is WindAbilities || behaviour is FrostboundAbilities || behaviour is FrostboundVfx)) effects.Add(behaviour);
+                        gameplayEffects = effects.ToArray();
+                        islandGuide = current.GetComponent<IslandPrototypeGuide>();
+                        if (!islandGuide) islandGuide = current.AddComponent<IslandPrototypeGuide>();
+                        var frostNet = current.GetComponent<FrostboundAbilities>();
+                        if (frostNet) { frostNet.showTestHud = false; frostNet.aimCamera = testCamera; }
+                        var target = current.transform.Find("TestCameraTarget") ?? current.transform.Find("CameraTarget");
+                        if (!target)
+                        {
+                            target = new GameObject("TestCameraTarget").transform;
+                            target.SetParent(current.transform, false);
+                            target.localPosition = Vector3.up * 1.25f;
+                        }
+                        followTarget = target;
+                    }
+                }
+
+                if (fireMotor) fireMotor.TransferTo(destPos);
                 current.transform.rotation = destRot;
                 if (islandGuide)
                 {
@@ -341,6 +383,15 @@ namespace PirateLegends.UI
         public void OpenMenu()
         {
             if (!Application.isPlaying) return;
+            // If we were controlling a networked multiplayer character, despawn it cleanly and restore local preview
+            var session = PirateSessionManager.Instance;
+            if (session != null && session.IsMultiplayer && current != null && current.GetComponent<PirateNetworkPlayer>() != null)
+            {
+                session.DespawnLocalCharacter();
+                current = null;
+                SelectCharacter(selectedIndex >= 0 ? selectedIndex : 0);
+                return;
+            }
             if (islandMode && current)
             {
                 reader.enabled = false;
@@ -384,7 +435,9 @@ namespace PirateLegends.UI
 
         private void Update()
         {
-            if (!MenuVisible && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) OpenMenu();
+            if (!MenuVisible && !PirateArchipelagoMapUI.IsFullMapOpen && !PirateSkillTreeUI.IsOpen
+                && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                OpenMenu();
         }
 
         private void LateUpdate()
