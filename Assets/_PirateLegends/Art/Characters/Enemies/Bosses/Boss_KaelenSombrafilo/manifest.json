@@ -1,0 +1,27 @@
+{
+  "bossName": "Boss_KaelenSombrafilo",
+  "sourceGlb": "ManoDerechaJefefinal.glb",
+  "clips": [
+    "Death",
+    "Run_Haste",
+    "Spell4",
+    "Spell4_Strike",
+    "Taunt",
+    "Zed_attack1.anm",
+    "Zed_attack2.anm",
+    "Zed_attack_passive.anm",
+    "Zed_crit.anm",
+    "Zed_idle1.anm",
+    "Zed_run.anm",
+    "Zed_spell1.anm",
+    "Zed_spell2_cast.anm",
+    "Zed_spell3.anm"
+  ],
+  "materials": [
+    {
+      "materialName": "lambert4",
+      "baseTexture": "T_Boss_KaelenSombrafilo_0_lambert4.png",
+      "normalTexture": "T_Boss_KaelenSombrafilo_0_lambert4_Normal.png"
+    }
+  ]
+}

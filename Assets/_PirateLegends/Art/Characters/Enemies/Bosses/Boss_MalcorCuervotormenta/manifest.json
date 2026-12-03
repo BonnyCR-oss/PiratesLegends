@@ -1,0 +1,38 @@
+{
+  "bossName": "Boss_MalcorCuervotormenta",
+  "sourceGlb": "jefeSecundarioIslaTormentaria.glb",
+  "clips": [
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Crit",
+    "Death",
+    "DemonWindup",
+    "Idle_Loop",
+    "RunFast",
+    "RunNormal",
+    "Spell1",
+    "Spell2",
+    "Spell3",
+    "Stunned",
+    "Swain_DemonLand.anm",
+    "Taunt"
+  ],
+  "materials": [
+    {
+      "materialName": "Swain_Arm_Mat",
+      "baseTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat.png",
+      "normalTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat_Normal.png"
+    },
+    {
+      "materialName": "Swain_Bilgewater_Mat",
+      "baseTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat.png",
+      "normalTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat_Normal.png"
+    },
+    {
+      "materialName": "Swain_Skin02_Mat",
+      "baseTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat.png",
+      "normalTexture": "T_Boss_MalcorCuervotormenta_0_Swain_Skin02_Mat_Normal.png"
+    }
+  ]
+}

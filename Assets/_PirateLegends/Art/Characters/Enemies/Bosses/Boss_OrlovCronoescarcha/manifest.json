@@ -1,0 +1,26 @@
+{
+  "bossName": "Boss_OrlovCronoescarcha",
+  "sourceGlb": "JefeIslaEscarcha.glb",
+  "clips": [
+    "Attack1",
+    "Attack2",
+    "Channel",
+    "Crit",
+    "Death",
+    "Idle1",
+    "Idle2",
+    "Run",
+    "Spell1",
+    "Spell2",
+    "Spell3",
+    "Spell4",
+    "Taunt"
+  ],
+  "materials": [
+    {
+      "materialName": "MAT_Zilean_Desert",
+      "baseTexture": "T_Boss_OrlovCronoescarcha_0_MAT_Zilean_Desert.png",
+      "normalTexture": "T_Boss_OrlovCronoescarcha_0_MAT_Zilean_Desert_Normal.png"
+    }
+  ]
+}

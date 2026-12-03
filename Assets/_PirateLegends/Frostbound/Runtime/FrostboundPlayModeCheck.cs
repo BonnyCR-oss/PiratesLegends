@@ -68,7 +68,7 @@ namespace PirateLegends.Frostbound
             Keys(Key.Digit2);yield return new WaitForSeconds(.08f);Keys();
             yield return new WaitForSeconds(1.65f);
             int orbiting=0;
-            foreach(var item in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach(var item in FindObjectsByType<Transform>())
                 if(item.name.StartsWith("FrostVFX_OrbitLance_"))orbiting++;
             Record("Three orbiting lances",orbiting==3,"orbiting="+orbiting);
             ScreenCapture.CaptureScreenshot(Folder+"/02_H2_Orbit.png");
@@ -106,7 +106,7 @@ namespace PirateLegends.Frostbound
             bool started=skills.TryCast(2);yield return new WaitForSeconds(1.35f);
             skills.enabled=false;yield return null;yield return null;
             int remaining=0;
-            foreach(var item in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach(var item in FindObjectsByType<Transform>())
                 if(item.name.StartsWith("FrostVFX_OrbitLance_") || item.name.StartsWith("FrostVFX_Channel_"))remaining++;
             Record("Cancel VFX cleanup",started && remaining==0 && !motor.MovementLocked && animator.speed==1,
                 "started="+started+" remaining="+remaining+" unlocked="+!motor.MovementLocked);
