@@ -242,15 +242,35 @@ namespace PirateLegends.EditorTools
             if (stoneMat) floor.GetComponent<Renderer>().sharedMaterial = stoneMat;
             Object.DestroyImmediate(floor.GetComponent<Collider>());
 
-            // Soft moonlight key light from upper front-left
+            // Soft front-angled moonlight key light so all 4 heroes show full rich colors
             var keyGo = new GameObject("Luz_Luna_Clave");
             keyGo.transform.SetParent(root, false);
-            keyGo.transform.rotation = Quaternion.Euler(36f, 28f, 0f);
+            keyGo.transform.rotation = Quaternion.Euler(28f, 162f, 0f);
             var key = keyGo.AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = new Color(0.75f, 0.84f, 1.0f);
-            key.intensity = 1.15f;
+            key.color = new Color(1.00f, 0.94f, 0.86f);
+            key.intensity = 1.65f;
             key.shadows = LightShadows.Soft;
+
+            // Subtle warm front fill so the Fire Pirate's crimson/gold coat pops in Act 5-6
+            var fillGo = new GameObject("Luz_Relleno_Frontal");
+            fillGo.transform.SetParent(root, false);
+            fillGo.transform.position = new Vector3(-0.6f, 2.0f, 3.6f);
+            var fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.color = new Color(1.00f, 0.82f, 0.64f);
+            fill.range = 10f;
+            fill.intensity = 5.5f;
+            fill.shadows = LightShadows.None;
+
+            // Ensure MAT_FirePirate has balanced metallic/smoothness so it never turns grey in dark scenes
+            var fireMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_PirateLegends/Art/Characters/FirePirate/Materials/MAT_FirePirate.mat");
+            if (fireMat)
+            {
+                fireMat.SetFloat("_Metallic", 0f);
+                fireMat.SetFloat("_Smoothness", 0.42f);
+                EditorUtility.SetDirty(fireMat);
+            }
 
             // Instantiate all 4 Elemental Pirates in an imposing cinematic V-formation!
             (string path, Vector3 pos, float yaw, Color rimCol)[] heroes =
@@ -276,6 +296,16 @@ namespace PirateLegends.EditorTools
                         foreach (var cl in inst.GetComponentsInChildren<Cloth>(true)) cl.enabled = false;
                         var anim = inst.GetComponentInChildren<Animator>(true);
                         if (anim) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
+
+                        // Auto-seat feet cleanly on altar floor (y = 0) regardless of rig pivot
+                        var rends = inst.GetComponentsInChildren<Renderer>(true);
+                        if (rends.Length > 0)
+                        {
+                            var b = rends[0].bounds;
+                            for (int r = 1; r < rends.Length; r++) b.Encapsulate(rends[r].bounds);
+                            if (Mathf.Abs(b.min.y) > 0.05f)
+                                inst.transform.position += new Vector3(0f, -b.min.y, 0f);
+                        }
                     }
                 }
 
