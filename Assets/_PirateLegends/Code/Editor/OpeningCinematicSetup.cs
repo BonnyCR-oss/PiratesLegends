@@ -199,10 +199,14 @@ namespace PirateLegends.EditorTools
             var harborSpr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/UI/T_Menu_LanternHarbor.png");
             var elemBgs = new[]
             {
-                AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Fire.png"),
-                AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Ice.png"),
-                AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Wind.png"),
-                AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Lightning.png")
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/Characters/FirePirate/SPLASH_Hero_Fire.png")
+                    ?? AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Fire.png"),
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/Characters/iceCharacter/SPLASH_Hero_Ice.png")
+                    ?? AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Ice.png"),
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/Characters/greenCharacter/SPLASH_Hero_Wind.png")
+                    ?? AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Wind.png"),
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_PirateLegends/Art/Characters/LightningPirate/SPLASH_Hero_Lightning.png")
+                    ?? AssetDatabase.LoadAssetAtPath<Sprite>(TreeArtDir + "/BG_SkillTree_Lightning.png")
             };
             var elemCrests = new[]
             {
